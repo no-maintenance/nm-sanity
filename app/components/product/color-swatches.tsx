@@ -1,4 +1,4 @@
-import {Link, useLoaderData} from '@remix-run/react';
+import {Link, useLoaderData, useLocation} from '@remix-run/react';
 
 import {useLocalePath} from '~/hooks/use-locale-path';
 import {resolveSwatch, swatchFromHex} from '~/lib/color-swatch';
@@ -50,15 +50,29 @@ export function ColorSwatches() {
     title: product.title,
   };
 
-  // The colour being viewed leads (Daniel, 2026-12-01: "whichever product is
-  // showing, that colour should be first"), then the rest of the family in its
-  // fixed list order, deduped by handle. Same rule as the collection cards.
+  // Order rule (Daniel, 2026-12-01): the colour the visitor ARRIVED with leads
+  // (the colour shown on the card they clicked, or this product on a direct
+  // visit), then the rest of the family in its fixed list order. That order is
+  // then frozen while they click between colours — only the ring moves. The
+  // entry colour travels in history state (no URL change); a fresh page load
+  // has none and so leads with the product being shown.
+  const location = useLocation();
+  const stateAnchor = (location.state as {swatchAnchor?: string} | null)
+    ?.swatchAnchor;
+  const allHandles = new Set([product.handle, ...refs.map((r) => r.handle)]);
+  const lead =
+    stateAnchor && allHandles.has(stateAnchor) ? stateAnchor : product.handle;
+  // Lead first, then the family's fixed list order with the current product
+  // staying in its own slot — so the row matches the card it was entered from.
   const seen = new Set<string>();
-  const family = [self, ...refs].filter((p) => {
-    if (!p.handle || seen.has(p.handle)) return false;
-    seen.add(p.handle);
-    return true;
-  });
+  const inList = refs.some((r) => r.handle === product.handle);
+  const family = [lead, ...refs.map((r) => r.handle), ...(inList ? [] : [product.handle])]
+    .filter((h): h is string => {
+      if (!h || seen.has(h)) return false;
+      seen.add(h);
+      return true;
+    })
+    .map((h) => (h === product.handle ? self : (byHandle.get(h) as LinkedProduct)));
 
   if (family.length < 2) return null;
 
@@ -95,6 +109,7 @@ export function ColorSwatches() {
             key={p.handle}
             prefetch="intent"
             role="listitem"
+            state={{swatchAnchor: lead}}
             to={`${productsPath}/${p.handle}`}
           >
             {/* colour fill — only this layer fades when sold out, so the slash

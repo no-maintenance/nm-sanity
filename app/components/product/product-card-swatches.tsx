@@ -85,7 +85,8 @@ export function ProductCardSwatches(props: {
         const go = (e: {preventDefault: () => void; stopPropagation: () => void}) => {
           e.preventDefault();
           e.stopPropagation();
-          if (!isCurrent) navigate(href);
+          // carry the card's colour so the product page keeps this card's order
+          if (!isCurrent) navigate(href, {state: {swatchAnchor: currentHandle}});
         };
 
         return (
