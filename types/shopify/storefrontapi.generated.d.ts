@@ -82,6 +82,35 @@ export type ProductCardFragment = Pick<
   StorefrontAPI.Product,
   'id' | 'title' | 'publishedAt' | 'handle' | 'vendor'
 > & {
+  swatchColor?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+  colorGroup?: StorefrontAPI.Maybe<{
+    references?: StorefrontAPI.Maybe<{
+      nodes: Array<
+        Pick<
+          StorefrontAPI.Product,
+          'id' | 'handle' | 'title' | 'availableForSale'
+        > & {
+          swatchColor?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.Metafield, 'value'>
+          >;
+          featuredImage?: StorefrontAPI.Maybe<
+            Pick<
+              StorefrontAPI.Image,
+              'id' | 'altText' | 'width' | 'height' | 'url'
+            > & {thumbnail: StorefrontAPI.Image['url']}
+          >;
+          variants: {
+            nodes: Array<
+              Pick<
+                StorefrontAPI.ProductVariant,
+                'id' | 'title' | 'availableForSale'
+              >
+            >;
+          };
+        }
+      >;
+    }>;
+  }>;
   media: {
     nodes: Array<
       Pick<StorefrontAPI.MediaImage, 'id'> & {
@@ -358,6 +387,7 @@ export type ProductQuery = {
         >;
       };
       seo: Pick<StorefrontAPI.Seo, 'description' | 'title'>;
+      swatchColor?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
       colorGroup?: StorefrontAPI.Maybe<{
         references?: StorefrontAPI.Maybe<{
           nodes: Array<
@@ -365,6 +395,9 @@ export type ProductQuery = {
               StorefrontAPI.Product,
               'id' | 'handle' | 'title' | 'availableForSale'
             > & {
+              swatchColor?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
               featuredImage?: StorefrontAPI.Maybe<
                 Pick<
                   StorefrontAPI.Image,
@@ -437,6 +470,37 @@ export type ProductRecommendationsQuery = {
         StorefrontAPI.Product,
         'id' | 'title' | 'publishedAt' | 'handle' | 'vendor'
       > & {
+        swatchColor?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        colorGroup?: StorefrontAPI.Maybe<{
+          references?: StorefrontAPI.Maybe<{
+            nodes: Array<
+              Pick<
+                StorefrontAPI.Product,
+                'id' | 'handle' | 'title' | 'availableForSale'
+              > & {
+                swatchColor?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                featuredImage?: StorefrontAPI.Maybe<
+                  Pick<
+                    StorefrontAPI.Image,
+                    'id' | 'altText' | 'width' | 'height' | 'url'
+                  > & {thumbnail: StorefrontAPI.Image['url']}
+                >;
+                variants: {
+                  nodes: Array<
+                    Pick<
+                      StorefrontAPI.ProductVariant,
+                      'id' | 'title' | 'availableForSale'
+                    >
+                  >;
+                };
+              }
+            >;
+          }>;
+        }>;
         media: {
           nodes: Array<
             Pick<StorefrontAPI.MediaImage, 'id'> & {
@@ -481,6 +545,37 @@ export type ProductRecommendationsQuery = {
         StorefrontAPI.Product,
         'id' | 'title' | 'publishedAt' | 'handle' | 'vendor'
       > & {
+        swatchColor?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        colorGroup?: StorefrontAPI.Maybe<{
+          references?: StorefrontAPI.Maybe<{
+            nodes: Array<
+              Pick<
+                StorefrontAPI.Product,
+                'id' | 'handle' | 'title' | 'availableForSale'
+              > & {
+                swatchColor?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                featuredImage?: StorefrontAPI.Maybe<
+                  Pick<
+                    StorefrontAPI.Image,
+                    'id' | 'altText' | 'width' | 'height' | 'url'
+                  > & {thumbnail: StorefrontAPI.Image['url']}
+                >;
+                variants: {
+                  nodes: Array<
+                    Pick<
+                      StorefrontAPI.ProductVariant,
+                      'id' | 'title' | 'availableForSale'
+                    >
+                  >;
+                };
+              }
+            >;
+          }>;
+        }>;
         media: {
           nodes: Array<
             Pick<StorefrontAPI.MediaImage, 'id'> & {
@@ -541,6 +636,37 @@ export type AllProductsQuery = {
         StorefrontAPI.Product,
         'id' | 'title' | 'publishedAt' | 'handle' | 'vendor'
       > & {
+        swatchColor?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        colorGroup?: StorefrontAPI.Maybe<{
+          references?: StorefrontAPI.Maybe<{
+            nodes: Array<
+              Pick<
+                StorefrontAPI.Product,
+                'id' | 'handle' | 'title' | 'availableForSale'
+              > & {
+                swatchColor?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                featuredImage?: StorefrontAPI.Maybe<
+                  Pick<
+                    StorefrontAPI.Image,
+                    'id' | 'altText' | 'width' | 'height' | 'url'
+                  > & {thumbnail: StorefrontAPI.Image['url']}
+                >;
+                variants: {
+                  nodes: Array<
+                    Pick<
+                      StorefrontAPI.ProductVariant,
+                      'id' | 'title' | 'availableForSale'
+                    >
+                  >;
+                };
+              }
+            >;
+          }>;
+        }>;
         media: {
           nodes: Array<
             Pick<StorefrontAPI.MediaImage, 'id'> & {
@@ -721,6 +847,37 @@ export type CollectionProductGridQuery = {
             StorefrontAPI.Product,
             'id' | 'title' | 'publishedAt' | 'handle' | 'vendor'
           > & {
+            swatchColor?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Metafield, 'value'>
+            >;
+            colorGroup?: StorefrontAPI.Maybe<{
+              references?: StorefrontAPI.Maybe<{
+                nodes: Array<
+                  Pick<
+                    StorefrontAPI.Product,
+                    'id' | 'handle' | 'title' | 'availableForSale'
+                  > & {
+                    swatchColor?: StorefrontAPI.Maybe<
+                      Pick<StorefrontAPI.Metafield, 'value'>
+                    >;
+                    featuredImage?: StorefrontAPI.Maybe<
+                      Pick<
+                        StorefrontAPI.Image,
+                        'id' | 'altText' | 'width' | 'height' | 'url'
+                      > & {thumbnail: StorefrontAPI.Image['url']}
+                    >;
+                    variants: {
+                      nodes: Array<
+                        Pick<
+                          StorefrontAPI.ProductVariant,
+                          'id' | 'title' | 'availableForSale'
+                        >
+                      >;
+                    };
+                  }
+                >;
+              }>;
+            }>;
             media: {
               nodes: Array<
                 Pick<StorefrontAPI.MediaImage, 'id'> & {
@@ -820,6 +977,37 @@ export type FeaturedCollectionQuery = {
             StorefrontAPI.Product,
             'id' | 'title' | 'publishedAt' | 'handle' | 'vendor'
           > & {
+            swatchColor?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Metafield, 'value'>
+            >;
+            colorGroup?: StorefrontAPI.Maybe<{
+              references?: StorefrontAPI.Maybe<{
+                nodes: Array<
+                  Pick<
+                    StorefrontAPI.Product,
+                    'id' | 'handle' | 'title' | 'availableForSale'
+                  > & {
+                    swatchColor?: StorefrontAPI.Maybe<
+                      Pick<StorefrontAPI.Metafield, 'value'>
+                    >;
+                    featuredImage?: StorefrontAPI.Maybe<
+                      Pick<
+                        StorefrontAPI.Image,
+                        'id' | 'altText' | 'width' | 'height' | 'url'
+                      > & {thumbnail: StorefrontAPI.Image['url']}
+                    >;
+                    variants: {
+                      nodes: Array<
+                        Pick<
+                          StorefrontAPI.ProductVariant,
+                          'id' | 'title' | 'availableForSale'
+                        >
+                      >;
+                    };
+                  }
+                >;
+              }>;
+            }>;
             media: {
               nodes: Array<
                 Pick<StorefrontAPI.MediaImage, 'id'> & {
@@ -912,6 +1100,37 @@ export type PredictiveSearchQuery = {
         | 'handle'
         | 'vendor'
       > & {
+        swatchColor?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        colorGroup?: StorefrontAPI.Maybe<{
+          references?: StorefrontAPI.Maybe<{
+            nodes: Array<
+              Pick<
+                StorefrontAPI.Product,
+                'id' | 'handle' | 'title' | 'availableForSale'
+              > & {
+                swatchColor?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                featuredImage?: StorefrontAPI.Maybe<
+                  Pick<
+                    StorefrontAPI.Image,
+                    'id' | 'altText' | 'width' | 'height' | 'url'
+                  > & {thumbnail: StorefrontAPI.Image['url']}
+                >;
+                variants: {
+                  nodes: Array<
+                    Pick<
+                      StorefrontAPI.ProductVariant,
+                      'id' | 'title' | 'availableForSale'
+                    >
+                  >;
+                };
+              }
+            >;
+          }>;
+        }>;
         media: {
           nodes: Array<
             Pick<StorefrontAPI.MediaImage, 'id'> & {
@@ -981,6 +1200,37 @@ export type PaginatedProductsSearchQuery = {
         StorefrontAPI.Product,
         'id' | 'title' | 'publishedAt' | 'handle' | 'vendor'
       > & {
+        swatchColor?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        colorGroup?: StorefrontAPI.Maybe<{
+          references?: StorefrontAPI.Maybe<{
+            nodes: Array<
+              Pick<
+                StorefrontAPI.Product,
+                'id' | 'handle' | 'title' | 'availableForSale'
+              > & {
+                swatchColor?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                featuredImage?: StorefrontAPI.Maybe<
+                  Pick<
+                    StorefrontAPI.Image,
+                    'id' | 'altText' | 'width' | 'height' | 'url'
+                  > & {thumbnail: StorefrontAPI.Image['url']}
+                >;
+                variants: {
+                  nodes: Array<
+                    Pick<
+                      StorefrontAPI.ProductVariant,
+                      'id' | 'title' | 'availableForSale'
+                    >
+                  >;
+                };
+              }
+            >;
+          }>;
+        }>;
         media: {
           nodes: Array<
             Pick<StorefrontAPI.MediaImage, 'id'> & {
@@ -1067,6 +1317,37 @@ export type ApiAllProductsQuery = {
         StorefrontAPI.Product,
         'id' | 'title' | 'publishedAt' | 'handle' | 'vendor'
       > & {
+        swatchColor?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        colorGroup?: StorefrontAPI.Maybe<{
+          references?: StorefrontAPI.Maybe<{
+            nodes: Array<
+              Pick<
+                StorefrontAPI.Product,
+                'id' | 'handle' | 'title' | 'availableForSale'
+              > & {
+                swatchColor?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                featuredImage?: StorefrontAPI.Maybe<
+                  Pick<
+                    StorefrontAPI.Image,
+                    'id' | 'altText' | 'width' | 'height' | 'url'
+                  > & {thumbnail: StorefrontAPI.Image['url']}
+                >;
+                variants: {
+                  nodes: Array<
+                    Pick<
+                      StorefrontAPI.ProductVariant,
+                      'id' | 'title' | 'availableForSale'
+                    >
+                  >;
+                };
+              }
+            >;
+          }>;
+        }>;
         media: {
           nodes: Array<
             Pick<StorefrontAPI.MediaImage, 'id'> & {
@@ -1116,7 +1397,7 @@ interface GeneratedQueryTypes {
     return: ShopPoliciesQuery;
     variables: ShopPoliciesQueryVariables;
   };
-  '#graphql\nquery Product(\n  $country: CountryCode\n  $language: LanguageCode\n  $handle: String!\n) @inContext(country: $country, language: $language) {\n  product(handle: $handle) {\n    id\n    title\n    vendor\n    handle\n    descriptionHtml\n    description\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n      maxVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    options {\n      name\n      values\n    }\n    media(first: 7) {\n      nodes {\n        ...Media\n      }\n    }\n    variants(first: 1) {\n      nodes {\n        ...ProductVariantFragment\n      }\n    }\n    seo {\n      description\n      title\n    }\n    colorGroup: metafield(namespace: "custom", key: "color_group") {\n      references(first: 20) {\n        nodes {\n          ... on Product {\n            id\n            handle\n            title\n            availableForSale\n            featuredImage {\n              url\n              altText\n              width\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n}\n#graphql\n  fragment Media on Media {\n    __typename\n    mediaContentType\n    alt\n    previewImage {\n      url\n    }\n    ... on MediaImage {\n      id\n      image {\n        ...ImageFragment\n      }\n    }\n    ... on Video {\n      id\n      sources {\n        mimeType\n        url\n      }\n    }\n    ... on Model3d {\n      id\n      sources {\n        mimeType\n        url\n      }\n    }\n    ... on ExternalVideo {\n      id\n      embedUrl\n      host\n    }\n  }\n  #graphql\n  fragment ImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n#graphql\n  fragment ProductVariantFragment on ProductVariant {\n    id\n    availableForSale\n    selectedOptions {\n      name\n      value\n    }\n    image {\n      ...ProductVariantImageFragment\n    }\n    price {\n      amount\n      currencyCode\n    }\n    compareAtPrice {\n      amount\n      currencyCode\n    }\n    sku\n    title\n    unitPrice {\n      amount\n      currencyCode\n    }\n    product {\n      title\n      handle\n    }\n  }\n  #graphql\n  fragment ProductVariantImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
+  '#graphql\nquery Product(\n  $country: CountryCode\n  $language: LanguageCode\n  $handle: String!\n) @inContext(country: $country, language: $language) {\n  product(handle: $handle) {\n    id\n    title\n    vendor\n    handle\n    descriptionHtml\n    description\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n      maxVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    options {\n      name\n      values\n    }\n    media(first: 7) {\n      nodes {\n        ...Media\n      }\n    }\n    variants(first: 1) {\n      nodes {\n        ...ProductVariantFragment\n      }\n    }\n    seo {\n      description\n      title\n    }\n    swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n      value\n    }\n    colorGroup: metafield(namespace: "custom", key: "color_group") {\n      references(first: 20) {\n        nodes {\n          ... on Product {\n            id\n            handle\n            title\n            availableForSale\n            swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n              value\n            }\n            featuredImage {\n              url\n              altText\n              width\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n}\n#graphql\n  fragment Media on Media {\n    __typename\n    mediaContentType\n    alt\n    previewImage {\n      url\n    }\n    ... on MediaImage {\n      id\n      image {\n        ...ImageFragment\n      }\n    }\n    ... on Video {\n      id\n      sources {\n        mimeType\n        url\n      }\n    }\n    ... on Model3d {\n      id\n      sources {\n        mimeType\n        url\n      }\n    }\n    ... on ExternalVideo {\n      id\n      embedUrl\n      host\n    }\n  }\n  #graphql\n  fragment ImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n#graphql\n  fragment ProductVariantFragment on ProductVariant {\n    id\n    availableForSale\n    selectedOptions {\n      name\n      value\n    }\n    image {\n      ...ProductVariantImageFragment\n    }\n    price {\n      amount\n      currencyCode\n    }\n    compareAtPrice {\n      amount\n      currencyCode\n    }\n    sku\n    title\n    unitPrice {\n      amount\n      currencyCode\n    }\n    product {\n      title\n      handle\n    }\n  }\n  #graphql\n  fragment ProductVariantImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
     return: ProductQuery;
     variables: ProductQueryVariables;
   };
@@ -1124,11 +1405,11 @@ interface GeneratedQueryTypes {
     return: FeaturedProductQuery;
     variables: FeaturedProductQueryVariables;
   };
-  '#graphql\n  query productRecommendations(\n    $count: Int\n    $country: CountryCode\n    $language: LanguageCode\n    $productId: ID!\n  ) @inContext(country: $country, language: $language) {\n    mainProduct: product(id: $productId) {\n      id\n    }\n    recommended: productRecommendations(productId: $productId) {\n      ...ProductCard\n    }\n    additional: products(first: $count, sortKey: BEST_SELLING) {\n      nodes {\n        ...ProductCard\n      }\n    }\n  }\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
+  '#graphql\n  query productRecommendations(\n    $count: Int\n    $country: CountryCode\n    $language: LanguageCode\n    $productId: ID!\n  ) @inContext(country: $country, language: $language) {\n    mainProduct: product(id: $productId) {\n      id\n    }\n    recommended: productRecommendations(productId: $productId) {\n      ...ProductCard\n    }\n    additional: products(first: $count, sortKey: BEST_SELLING) {\n      nodes {\n        ...ProductCard\n      }\n    }\n  }\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n      value\n    }\n    colorGroup: metafield(namespace: "custom", key: "color_group") {\n      references(first: 20) {\n        nodes {\n          ... on Product {\n            id\n            handle\n            title\n            availableForSale\n            swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n              value\n            }\n            featuredImage {\n              ...ProductCardImageFragment\n            }\n            variants(first: 10) {\n              nodes {\n                id\n                title\n                availableForSale\n              }\n            }\n          }\n        }\n      }\n    }\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
     return: ProductRecommendationsQuery;
     variables: ProductRecommendationsQueryVariables;
   };
-  '#graphql\n  query AllProducts(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n    $last: Int\n    $startCursor: String\n    $endCursor: String\n  ) @inContext(country: $country, language: $language) {\n    products(first: $first, last: $last, before: $startCursor, after: $endCursor) {\n      nodes {\n        ...ProductCard\n      }\n      pageInfo {\n        hasPreviousPage\n        hasNextPage\n        startCursor\n        endCursor\n      }\n    }\n  }\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
+  '#graphql\n  query AllProducts(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n    $last: Int\n    $startCursor: String\n    $endCursor: String\n  ) @inContext(country: $country, language: $language) {\n    products(first: $first, last: $last, before: $startCursor, after: $endCursor) {\n      nodes {\n        ...ProductCard\n      }\n      pageInfo {\n        hasPreviousPage\n        hasNextPage\n        startCursor\n        endCursor\n      }\n    }\n  }\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n      value\n    }\n    colorGroup: metafield(namespace: "custom", key: "color_group") {\n      references(first: 20) {\n        nodes {\n          ... on Product {\n            id\n            handle\n            title\n            availableForSale\n            swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n              value\n            }\n            featuredImage {\n              ...ProductCardImageFragment\n            }\n            variants(first: 10) {\n              nodes {\n                id\n                title\n                availableForSale\n              }\n            }\n          }\n        }\n      }\n    }\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
     return: AllProductsQuery;
     variables: AllProductsQueryVariables;
   };
@@ -1144,7 +1425,7 @@ interface GeneratedQueryTypes {
     return: CollectionDetailsQuery;
     variables: CollectionDetailsQueryVariables;
   };
-  '#graphql\n  query CollectionProductGrid(\n    $id: ID!\n    $country: CountryCode\n    $language: LanguageCode\n    $filters: [ProductFilter!]\n    $sortKey: ProductCollectionSortKeys!\n    $reverse: Boolean\n    $first: Int\n    $last: Int\n    $startCursor: String\n    $endCursor: String\n  ) @inContext(country: $country, language: $language) {\n    collection(id: $id) {\n      id\n      handle\n      products(\n        first: $first,\n        last: $last,\n        before: $startCursor,\n        after: $endCursor,\n        filters: $filters,\n        sortKey: $sortKey,\n        reverse: $reverse\n      ) {\n        filters {\n          id\n          label\n          type\n          values {\n            id\n            label\n            count\n            input\n          }\n        }\n        nodes {\n          ...ProductCard\n        }\n        pageInfo {\n          hasPreviousPage\n          hasNextPage\n          endCursor\n          startCursor\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
+  '#graphql\n  query CollectionProductGrid(\n    $id: ID!\n    $country: CountryCode\n    $language: LanguageCode\n    $filters: [ProductFilter!]\n    $sortKey: ProductCollectionSortKeys!\n    $reverse: Boolean\n    $first: Int\n    $last: Int\n    $startCursor: String\n    $endCursor: String\n  ) @inContext(country: $country, language: $language) {\n    collection(id: $id) {\n      id\n      handle\n      products(\n        first: $first,\n        last: $last,\n        before: $startCursor,\n        after: $endCursor,\n        filters: $filters,\n        sortKey: $sortKey,\n        reverse: $reverse\n      ) {\n        filters {\n          id\n          label\n          type\n          values {\n            id\n            label\n            count\n            input\n          }\n        }\n        nodes {\n          ...ProductCard\n        }\n        pageInfo {\n          hasPreviousPage\n          hasNextPage\n          endCursor\n          startCursor\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n      value\n    }\n    colorGroup: metafield(namespace: "custom", key: "color_group") {\n      references(first: 20) {\n        nodes {\n          ... on Product {\n            id\n            handle\n            title\n            availableForSale\n            swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n              value\n            }\n            featuredImage {\n              ...ProductCardImageFragment\n            }\n            variants(first: 10) {\n              nodes {\n                id\n                title\n                availableForSale\n              }\n            }\n          }\n        }\n      }\n    }\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
     return: CollectionProductGridQuery;
     variables: CollectionProductGridQueryVariables;
   };
@@ -1152,15 +1433,15 @@ interface GeneratedQueryTypes {
     return: CollectionSizesQuery;
     variables: CollectionSizesQueryVariables;
   };
-  '#graphql\n  query FeaturedCollection(\n    $id: ID!\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n  ) @inContext(country: $country, language: $language) {\n    collection(id: $id) {\n      id\n      handle\n      title\n      description\n      image {\n        ...ImageFragment\n      }\n      products(\n        first: $first,\n      ) {\n        nodes {\n          ...ProductCard\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
+  '#graphql\n  query FeaturedCollection(\n    $id: ID!\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n  ) @inContext(country: $country, language: $language) {\n    collection(id: $id) {\n      id\n      handle\n      title\n      description\n      image {\n        ...ImageFragment\n      }\n      products(\n        first: $first,\n      ) {\n        nodes {\n          ...ProductCard\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n      value\n    }\n    colorGroup: metafield(namespace: "custom", key: "color_group") {\n      references(first: 20) {\n        nodes {\n          ... on Product {\n            id\n            handle\n            title\n            availableForSale\n            swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n              value\n            }\n            featuredImage {\n              ...ProductCardImageFragment\n            }\n            variants(first: 10) {\n              nodes {\n                id\n                title\n                availableForSale\n              }\n            }\n          }\n        }\n      }\n    }\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
     return: FeaturedCollectionQuery;
     variables: FeaturedCollectionQueryVariables;
   };
-  '#graphql\nfragment PredictiveCollection on Collection {\n    __typename\n    id\n    title\n    handle\n    image {\n        url\n        altText\n        width\n        height\n    }\n    trackingParameters\n}\n\nfragment PredictiveQuery on SearchQuerySuggestion {\n    __typename\n    text\n    styledText\n    trackingParameters\n}\nquery predictiveSearch(\n    $country: CountryCode\n    $language: LanguageCode\n    $limit: Int!\n    $limitScope: PredictiveSearchLimitScope!\n    $searchTerm: String!\n    $types: [PredictiveSearchType!]\n) @inContext(country: $country, language: $language) {\n    predictiveSearch(\n        limit: $limit,\n        limitScope: $limitScope,\n        query: $searchTerm,\n        types: $types,\n    ) {\n        collections {\n            ...PredictiveCollection\n        }\n        products {\n            ...ProductCard\n            trackingParameters\n        }\n        queries {\n            ...PredictiveQuery\n        }\n    }\n}\n#graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
+  '#graphql\nfragment PredictiveCollection on Collection {\n    __typename\n    id\n    title\n    handle\n    image {\n        url\n        altText\n        width\n        height\n    }\n    trackingParameters\n}\n\nfragment PredictiveQuery on SearchQuerySuggestion {\n    __typename\n    text\n    styledText\n    trackingParameters\n}\nquery predictiveSearch(\n    $country: CountryCode\n    $language: LanguageCode\n    $limit: Int!\n    $limitScope: PredictiveSearchLimitScope!\n    $searchTerm: String!\n    $types: [PredictiveSearchType!]\n) @inContext(country: $country, language: $language) {\n    predictiveSearch(\n        limit: $limit,\n        limitScope: $limitScope,\n        query: $searchTerm,\n        types: $types,\n    ) {\n        collections {\n            ...PredictiveCollection\n        }\n        products {\n            ...ProductCard\n            trackingParameters\n        }\n        queries {\n            ...PredictiveQuery\n        }\n    }\n}\n#graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n      value\n    }\n    colorGroup: metafield(namespace: "custom", key: "color_group") {\n      references(first: 20) {\n        nodes {\n          ... on Product {\n            id\n            handle\n            title\n            availableForSale\n            swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n              value\n            }\n            featuredImage {\n              ...ProductCardImageFragment\n            }\n            variants(first: 10) {\n              nodes {\n                id\n                title\n                availableForSale\n              }\n            }\n          }\n        }\n      }\n    }\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
     return: PredictiveSearchQuery;
     variables: PredictiveSearchQueryVariables;
   };
-  '#graphql\nquery PaginatedProductsSearch(\n    $country: CountryCode\n    $endCursor: String\n    $first: Int\n    $language: LanguageCode\n    $last: Int\n    $searchTerm: String\n    $startCursor: String\n) @inContext(country: $country, language: $language) {\n    products(\n        first: $first,\n        last: $last,\n        before: $startCursor,\n        after: $endCursor,\n        sortKey: RELEVANCE,\n        query: $searchTerm\n    ) {\n        nodes {\n            ...ProductCard\n        }\n        pageInfo {\n            startCursor\n            endCursor\n            hasNextPage\n            hasPreviousPage\n        }\n    }\n}\n\n#graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
+  '#graphql\nquery PaginatedProductsSearch(\n    $country: CountryCode\n    $endCursor: String\n    $first: Int\n    $language: LanguageCode\n    $last: Int\n    $searchTerm: String\n    $startCursor: String\n) @inContext(country: $country, language: $language) {\n    products(\n        first: $first,\n        last: $last,\n        before: $startCursor,\n        after: $endCursor,\n        sortKey: RELEVANCE,\n        query: $searchTerm\n    ) {\n        nodes {\n            ...ProductCard\n        }\n        pageInfo {\n            startCursor\n            endCursor\n            hasNextPage\n            hasPreviousPage\n        }\n    }\n}\n\n#graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n      value\n    }\n    colorGroup: metafield(namespace: "custom", key: "color_group") {\n      references(first: 20) {\n        nodes {\n          ... on Product {\n            id\n            handle\n            title\n            availableForSale\n            swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n              value\n            }\n            featuredImage {\n              ...ProductCardImageFragment\n            }\n            variants(first: 10) {\n              nodes {\n                id\n                title\n                availableForSale\n              }\n            }\n          }\n        }\n      }\n    }\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
     return: PaginatedProductsSearchQuery;
     variables: PaginatedProductsSearchQueryVariables;
   };
@@ -1168,7 +1449,7 @@ interface GeneratedQueryTypes {
     return: MenuQuery;
     variables: MenuQueryVariables;
   };
-  '#graphql\nquery ApiAllProducts(\n    $query: String\n    $count: Int\n    $reverse: Boolean\n    $country: CountryCode\n    $language: LanguageCode\n    $sortKey: ProductSortKeys\n) @inContext(country: $country, language: $language) {\n    products(first: $count, sortKey: $sortKey, reverse: $reverse, query: $query, ) {\n        nodes {\n            ...ProductCard\n        }\n    }\n}\n#graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
+  '#graphql\nquery ApiAllProducts(\n    $query: String\n    $count: Int\n    $reverse: Boolean\n    $country: CountryCode\n    $language: LanguageCode\n    $sortKey: ProductSortKeys\n) @inContext(country: $country, language: $language) {\n    products(first: $count, sortKey: $sortKey, reverse: $reverse, query: $query, ) {\n        nodes {\n            ...ProductCard\n        }\n    }\n}\n#graphql\n  fragment ProductCard on Product {\n    id\n    title\n    publishedAt\n    handle\n    vendor\n    swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n      value\n    }\n    colorGroup: metafield(namespace: "custom", key: "color_group") {\n      references(first: 20) {\n        nodes {\n          ... on Product {\n            id\n            handle\n            title\n            availableForSale\n            swatchColor: metafield(namespace: "custom", key: "swatch_color") {\n              value\n            }\n            featuredImage {\n              ...ProductCardImageFragment\n            }\n            variants(first: 10) {\n              nodes {\n                id\n                title\n                availableForSale\n              }\n            }\n          }\n        }\n      }\n    }\n    media(first: 2) {\n      nodes {\n        ... on MediaImage {\n          id\n          image {\n            ...ProductCardImageFragment\n          }\n        }\n      }\n    }\n    variants(first: 10) {\n      nodes {\n        id\n        title\n        availableForSale\n        image {\n          ...ProductCardImageFragment\n        }\n        price {\n          amount\n          currencyCode\n        }\n        compareAtPrice {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n        product {\n          handle\n          title\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ProductCardImageFragment on Image {\n    id\n    altText\n    width\n    height\n    url\n    thumbnail: url(transform: { maxWidth: 30 })\n  }\n\n\n': {
     return: ApiAllProductsQuery;
     variables: ApiAllProductsQueryVariables;
   };
