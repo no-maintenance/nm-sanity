@@ -1,15 +1,15 @@
 import {Link, useLoaderData} from '@remix-run/react';
 
 import {useLocalePath} from '~/hooks/use-locale-path';
-import {resolveSwatch} from '~/lib/color-swatch';
+import {resolveSwatch, swatchFromHex} from '~/lib/color-swatch';
 import {splitTitleNameColor} from '~/lib/product-title';
 import {cn} from '~/lib/utils';
 
 type LinkedProduct = {
   availableForSale?: boolean;
-  featuredImage?: {altText?: null | string; url?: string} | null;
   handle?: string;
   id?: string;
+  swatchColor?: {value?: null | string} | null;
   title?: string;
 };
 
@@ -25,6 +25,9 @@ type LinkedProduct = {
  *  - desktop hover only MOVES the ring to the hovered circle; click navigates
  *  - horizontal spacing is the size row's gap (gap-x-8 / sm:gap-x-6) so the two
  *    rows line up exactly
+ *  - each circle is ONE flat colour: the product's `custom.swatch_color`
+ *    (measured most-prevalent garment colour, merchant-overridable), falling
+ *    back to a colour-name match. The product photo is never used.
  */
 export function ColorSwatches() {
   const data = useLoaderData<any>();
@@ -37,21 +40,29 @@ export function ColorSwatches() {
 
   if (!product?.handle || refs.length === 0) return null;
 
+  const byHandle = new Map(refs.map((r) => [r.handle, r]));
+
   const self: LinkedProduct = {
     availableForSale: true,
-    featuredImage: {url: product.media?.nodes?.[0]?.image?.url},
     handle: product.handle,
     id: product.id,
+    swatchColor: product.swatchColor ?? byHandle.get(product.handle)?.swatchColor,
     title: product.title,
   };
 
-  // Current product first, then linked siblings, deduped by handle.
+  // Keep the family's own order (the colour-group list, identical for every
+  // member) so the row never reshuffles when you click between colours; the
+  // current product just takes its live data in place. If a product somehow
+  // isn't in its own list, it goes last rather than first for the same reason.
   const seen = new Set<string>();
-  const family = [self, ...refs].filter((p) => {
-    if (!p.handle || seen.has(p.handle)) return false;
-    seen.add(p.handle);
-    return true;
-  });
+  const inList = refs.some((r) => r.handle === product.handle);
+  const family = (inList ? refs : [...refs, self])
+    .map((p) => (p.handle === product.handle ? {...p, ...self} : p))
+    .filter((p) => {
+      if (!p.handle || seen.has(p.handle)) return false;
+      seen.add(p.handle);
+      return true;
+    });
 
   if (family.length < 2) return null;
 
@@ -64,17 +75,9 @@ export function ColorSwatches() {
       {family.map((p) => {
         const isCurrent = p.handle === product.handle;
         const colorName = splitTitleNameColor(p.title).color || p.title || '';
-        const swatch = resolveSwatch(colorName);
+        const swatch =
+          swatchFromHex(p.swatchColor?.value) ?? resolveSwatch(colorName);
         const soldOut = p.availableForSale === false;
-        const style = swatch
-          ? {background: swatch.background}
-          : p.featuredImage?.url
-            ? {
-                backgroundImage: `url(${p.featuredImage.url})`,
-                backgroundPosition: 'center',
-                backgroundSize: 'cover',
-              }
-            : {background: 'rgb(var(--muted))'};
 
         return (
           <Link
@@ -94,8 +97,7 @@ export function ColorSwatches() {
             key={p.handle}
             prefetch="intent"
             role="listitem"
-            style={style}
-            title={colorName}
+            style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
             to={`${productsPath}/${p.handle}`}
           >
             {soldOut && (

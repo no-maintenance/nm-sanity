@@ -1,7 +1,7 @@
 import {useNavigate} from '@remix-run/react';
 
 import {useLocalePath} from '~/hooks/use-locale-path';
-import {resolveSwatch} from '~/lib/color-swatch';
+import {resolveSwatch, swatchFromHex} from '~/lib/color-swatch';
 import {splitTitleNameColor} from '~/lib/product-title';
 import {cn} from '~/lib/utils';
 
@@ -12,21 +12,27 @@ export type CardSwatchImage = {
   width?: null | number;
 };
 
-type Sibling = {
+/** A sibling colour product, as fetched on the ProductCard fragment. */
+export type CardSibling = {
   availableForSale?: boolean;
   featuredImage?: CardSwatchImage | null;
   handle?: string;
   id?: string;
+  swatchColor?: {value?: null | string} | null;
   title?: string;
+  variants?: {nodes: {availableForSale: boolean; id?: string; title: string}[]} | null;
 };
 
 /**
  * Collection card: colour circles in the bottom-left of the image.
  *
  * Design rules (product card - color-01 mock, mobile + desktop):
- *  - hovering a circle shows that colour's FIRST photo on the card and moves
- *    the ring to the hovered circle (reported up via `onHover`)
+ *  - hovering a circle previews that colour on the card — its first photo,
+ *    its name/colour line and its size availability (reported up via
+ *    `onHover` with the whole sibling) — and moves the ring to the hovered circle
  *  - clicking / tapping a circle opens that colour's product page
+ *  - each circle is ONE flat colour (`custom.swatch_color`, else a colour-name
+ *    match); the product photo is never used as the circle fill
  *
  * The whole card is already one <Link>, and anchors can't nest, so each circle
  * is a keyboard-focusable element that stops the card's own navigation and
@@ -34,23 +40,29 @@ type Sibling = {
  */
 export function ProductCardSwatches(props: {
   currentHandle?: string;
-  onHover: (image: CardSwatchImage | null) => void;
-  siblings?: Sibling[] | null;
+  currentSwatchColor?: null | string;
+  currentTitle?: null | string;
+  onHover: (sibling: CardSibling | null) => void;
+  siblings?: CardSibling[] | null;
 }) {
-  const {currentHandle, onHover, siblings} = props;
+  const {currentHandle, currentSwatchColor, currentTitle, onHover, siblings} = props;
   const navigate = useNavigate();
   const productsPath = useLocalePath({path: '/products'});
 
   const refs = (siblings ?? []).filter((s) => s?.handle);
   if (!currentHandle || refs.length === 0) return null;
 
-  // Current colour first, then siblings, deduped by handle.
+  // Keep the family's own order (same list for every member) so the circles
+  // never reshuffle between colourways; the current one is marked in place.
   const seen = new Set<string>();
-  const family = [{handle: currentHandle}, ...refs].filter((p) => {
-    if (!p.handle || seen.has(p.handle)) return false;
-    seen.add(p.handle);
-    return true;
-  }) as Sibling[];
+  const inList = refs.some((r) => r.handle === currentHandle);
+  const family = (inList ? refs : [...refs, {handle: currentHandle}]).filter(
+    (p) => {
+      if (!p.handle || seen.has(p.handle)) return false;
+      seen.add(p.handle);
+      return true;
+    },
+  ) as CardSibling[];
 
   if (family.length < 2) return null;
 
@@ -63,12 +75,13 @@ export function ProductCardSwatches(props: {
     >
       {family.map((p) => {
         const isCurrent = p.handle === currentHandle;
-        const sibling = refs.find((r) => r.handle === p.handle);
-        const colorName =
-          splitTitleNameColor(sibling?.title).color || sibling?.title || '';
-        const swatch = resolveSwatch(colorName);
+        const sibling = refs.find((r) => r.handle === p.handle) ?? null;
+        const title = sibling?.title ?? (isCurrent ? currentTitle : undefined);
+        const colorName = splitTitleNameColor(title).color || title || '';
+        const hex =
+          sibling?.swatchColor?.value ?? (isCurrent ? currentSwatchColor : null);
+        const swatch = swatchFromHex(hex) ?? resolveSwatch(colorName);
         const soldOut = sibling?.availableForSale === false;
-        const image = sibling?.featuredImage ?? null;
         const href = `${productsPath}/${p.handle}`;
 
         const go = (e: {preventDefault: () => void; stopPropagation: () => void}) => {
@@ -94,21 +107,10 @@ export function ProductCardSwatches(props: {
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') go(e);
             }}
-            onMouseEnter={() => onHover(isCurrent ? null : image)}
+            onMouseEnter={() => onHover(isCurrent ? null : sibling)}
             role="link"
-            style={
-              swatch
-                ? {background: swatch.background}
-                : image?.url
-                  ? {
-                      backgroundImage: `url(${image.url})`,
-                      backgroundPosition: 'center',
-                      backgroundSize: 'cover',
-                    }
-                  : {background: 'rgb(var(--muted))'}
-            }
+            style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
             tabIndex={0}
-            title={colorName || undefined}
           >
             {soldOut && (
               <span className="absolute inset-0 flex items-center justify-center">

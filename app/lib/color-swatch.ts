@@ -180,3 +180,15 @@ export function resolveSwatch(value?: null | string): null | Swatch {
   if (!hex) return null;
   return {background: hex, isLight: luminance(hex) > 0.8};
 }
+
+/**
+ * Build a swatch from an explicit hex colour (the `custom.swatch_color`
+ * product metafield — the measured most-prevalent colour of the garment, or a
+ * merchant override). Returns null for anything that isn't a valid hex.
+ */
+export function swatchFromHex(value?: null | string): null | Swatch {
+  if (!value) return null;
+  const hex = stegaClean(value).trim();
+  if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return null;
+  return {background: hex, isLight: luminance(hex) > 0.8};
+}

@@ -108,6 +108,9 @@ export const PRODUCT_CARD_FRAGMENT = `#graphql
     publishedAt
     handle
     vendor
+    swatchColor: metafield(namespace: "custom", key: "swatch_color") {
+      value
+    }
     colorGroup: metafield(namespace: "custom", key: "color_group") {
       references(first: 20) {
         nodes {
@@ -116,8 +119,18 @@ export const PRODUCT_CARD_FRAGMENT = `#graphql
             handle
             title
             availableForSale
+            swatchColor: metafield(namespace: "custom", key: "swatch_color") {
+              value
+            }
             featuredImage {
               ...ProductCardImageFragment
+            }
+            variants(first: 10) {
+              nodes {
+                id
+                title
+                availableForSale
+              }
             }
           }
         }

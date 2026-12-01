@@ -14,7 +14,7 @@ import { cn } from '~/lib/utils';
 import { useRootLoaderData } from '~/root';
 
 import { ProductBadges } from '../blocks/price-block';
-import { ProductCardSwatches, type CardSwatchImage } from './product-card-swatches';
+import { ProductCardSwatches, type CardSibling } from './product-card-swatches';
 import { ShopifyImage } from '../shopify-image';
 import { ShopifyMoney } from '../shopify-money';
 import { Card, CardContent, CardMedia } from '../ui/card';
@@ -73,10 +73,16 @@ export function ProductCard(props: {
   const [isHovered, setIsHovered] = useState(false);
   const currentImage = isHovered && secondaryImage ? secondaryImage : primaryImage;
 
-  // Hovering a colour circle previews that colour's first photo on top of the
-  // card (overrides the usual second-photo hover swap while it's active).
-  const [hoverColorImage, setHoverColorImage] = useState<CardSwatchImage | null>(null);
+  // Hovering a colour circle previews that colour on the card: its first photo
+  // on top of the image (overriding the usual second-photo hover swap), and its
+  // name/colour line + size availability below.
+  const [hoverSibling, setHoverSibling] = useState<CardSibling | null>(null);
   const colorSiblings = (product as any)?.colorGroup?.references?.nodes ?? null;
+  const hoverColorImage = hoverSibling?.featuredImage ?? null;
+  const {color: shownColor, name: shownName} = splitTitleNameColor(
+    hoverSibling?.title ?? product?.title,
+  );
+  const shownVariants = hoverSibling?.variants?.nodes ?? variants;
 
 
  
@@ -201,7 +207,9 @@ export function ProductCard(props: {
                 />
                 <ProductCardSwatches
                   currentHandle={product?.handle}
-                  onHover={setHoverColorImage}
+                  currentSwatchColor={(product as any)?.swatchColor?.value ?? null}
+                  currentTitle={product?.title}
+                  onHover={setHoverSibling}
                   siblings={colorSiblings}
                 />
               </CardMedia>
@@ -215,14 +223,14 @@ export function ProductCard(props: {
                   always renders (a non-breaking space when a product has no
                   colour) so prices stay aligned across a row. */}
               <div className="underline-offset-4 max-sm:tracking-tight text-[10px] uppercase sm:text-[11px] md:text-xs">
-                <div className="truncate">{productName}</div>
-                <div className="truncate text-gray-500">{productColor || '\u00A0'}</div>
+                <div className="truncate">{shownName}</div>
+                <div className="truncate text-gray-500">{shownColor || '\u00A0'}</div>
               </div>
               <div className="gap-truncate-e h-10">
 
                 <div className={'hidden group-hover/card:block'}>
                   <div className={'flex gap-x-3  flex-wrap '}>
-                    <ProductCardVariants variants={variants} />
+                    <ProductCardVariants variants={shownVariants} />
                   </div>
                 </div>
 
@@ -281,7 +289,9 @@ export function ProductCard(props: {
 function ProductCardVariants({
   variants,
 }: {
-  variants: ProductCardFragment['variants']['nodes'];
+  // Minimal shape so a hovered sibling colour's variants (title + availability
+  // only) can be shown in place of the card's own.
+  variants?: null | {availableForSale: boolean; title: string}[];
 }) {
   return (
     <>
