@@ -14,6 +14,7 @@ import { cn } from '~/lib/utils';
 import { useRootLoaderData } from '~/root';
 
 import { ProductBadges } from '../blocks/price-block';
+import { ProductCardSwatches, type CardSwatchImage } from './product-card-swatches';
 import { ShopifyImage } from '../shopify-image';
 import { ShopifyMoney } from '../shopify-money';
 import { Card, CardContent, CardMedia } from '../ui/card';
@@ -71,6 +72,11 @@ export function ProductCard(props: {
 
   const [isHovered, setIsHovered] = useState(false);
   const currentImage = isHovered && secondaryImage ? secondaryImage : primaryImage;
+
+  // Hovering a colour circle previews that colour's first photo on top of the
+  // card (overrides the usual second-photo hover swap while it's active).
+  const [hoverColorImage, setHoverColorImage] = useState<CardSwatchImage | null>(null);
+  const colorSiblings = (product as any)?.colorGroup?.references?.nodes ?? null;
 
 
  
@@ -171,11 +177,32 @@ export function ProductCard(props: {
                     className="absolute inset-0 opacity-0 group-hover/card:opacity-100"
                   />
                 )}
+                {hoverColorImage?.url && (
+                  <ShopifyImage
+                    aspectRatio={cn(
+                      aspectRatio === 'square' && '1/1',
+                      aspectRatio === 'video' && '16/9',
+                      aspectRatio === 'auto' &&
+                      `${hoverColorImage.width}/${hoverColorImage.height}`,
+                    )}
+                    crop="center"
+                    data={hoverColorImage}
+                    showBorder={false}
+                    showShadow={false}
+                    sizes={sizes}
+                    className="absolute inset-0 z-[2]"
+                  />
+                )}
                 <ProductBadges
                   compact={columns?.mobile === 2}
                   layout="card"
                   shippingBeginsDate={shippingBeginsDate}
                   variants={product?.variants.nodes}
+                />
+                <ProductCardSwatches
+                  currentHandle={product?.handle}
+                  onHover={setHoverColorImage}
+                  siblings={colorSiblings}
                 />
               </CardMedia>
             )}

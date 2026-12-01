@@ -1,0 +1,111 @@
+import {Link, useLoaderData} from '@remix-run/react';
+
+import {useLocalePath} from '~/hooks/use-locale-path';
+import {resolveSwatch} from '~/lib/color-swatch';
+import {splitTitleNameColor} from '~/lib/product-title';
+import {cn} from '~/lib/utils';
+
+type LinkedProduct = {
+  availableForSale?: boolean;
+  featuredImage?: {altText?: null | string; url?: string} | null;
+  handle?: string;
+  id?: string;
+  title?: string;
+};
+
+/**
+ * Product page: a row of colour circles linking between the separate colour
+ * products in a family (`custom.color_group` metafield). Sits between the
+ * colour name and the size row. Renders nothing when a product isn't part of a
+ * colour group, so it can never break a product page.
+ *
+ * Design rules (product card - color-02/03 mocks):
+ *  - the colour name is already shown by the title block, so no label here
+ *  - the selected colour wears a thin dark ring with a white gap
+ *  - desktop hover only MOVES the ring to the hovered circle; click navigates
+ *  - horizontal spacing is the size row's gap (gap-x-8 / sm:gap-x-6) so the two
+ *    rows line up exactly
+ */
+export function ColorSwatches() {
+  const data = useLoaderData<any>();
+  const productsPath = useLocalePath({path: '/products'});
+  const product = data?.product;
+
+  const refs: LinkedProduct[] = (
+    product?.colorGroup?.references?.nodes ?? []
+  ).filter((n: LinkedProduct) => n?.handle);
+
+  if (!product?.handle || refs.length === 0) return null;
+
+  const self: LinkedProduct = {
+    availableForSale: true,
+    featuredImage: {url: product.media?.nodes?.[0]?.image?.url},
+    handle: product.handle,
+    id: product.id,
+    title: product.title,
+  };
+
+  // Current product first, then linked siblings, deduped by handle.
+  const seen = new Set<string>();
+  const family = [self, ...refs].filter((p) => {
+    if (!p.handle || seen.has(p.handle)) return false;
+    seen.add(p.handle);
+    return true;
+  });
+
+  if (family.length < 2) return null;
+
+  return (
+    <div
+      aria-label="Colour"
+      className="group/sw mt-1 flex flex-wrap items-center gap-x-8 gap-y-3 sm:gap-x-6"
+      role="list"
+    >
+      {family.map((p) => {
+        const isCurrent = p.handle === product.handle;
+        const colorName = splitTitleNameColor(p.title).color || p.title || '';
+        const swatch = resolveSwatch(colorName);
+        const soldOut = p.availableForSale === false;
+        const style = swatch
+          ? {background: swatch.background}
+          : p.featuredImage?.url
+            ? {
+                backgroundImage: `url(${p.featuredImage.url})`,
+                backgroundPosition: 'center',
+                backgroundSize: 'cover',
+              }
+            : {background: 'rgb(var(--muted))'};
+
+        return (
+          <Link
+            aria-current={isCurrent ? 'true' : undefined}
+            aria-label={colorName}
+            className={cn(
+              'relative block size-5 shrink-0 rounded-full ring-foreground ring-offset-2 ring-offset-background transition-shadow',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+              // light colours need a hairline so the circle stays visible on white
+              swatch?.isLight && 'border border-border',
+              // selected wears the ring; while any sibling is hovered the ring
+              // leaves the selected one and follows the cursor instead
+              isCurrent && 'ring-1 group-hover/sw:not-hover:ring-0',
+              'hover:ring-1',
+              soldOut && 'opacity-40',
+            )}
+            key={p.handle}
+            prefetch="intent"
+            role="listitem"
+            style={style}
+            title={colorName}
+            to={`${productsPath}/${p.handle}`}
+          >
+            {soldOut && (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span className="block h-px w-full rotate-45 bg-foreground/60" />
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}

@@ -108,6 +108,21 @@ export const PRODUCT_CARD_FRAGMENT = `#graphql
     publishedAt
     handle
     vendor
+    colorGroup: metafield(namespace: "custom", key: "color_group") {
+      references(first: 20) {
+        nodes {
+          ... on Product {
+            id
+            handle
+            title
+            availableForSale
+            featuredImage {
+              ...ProductCardImageFragment
+            }
+          }
+        }
+      }
+    }
     media(first: 2) {
       nodes {
         ... on MediaImage {
