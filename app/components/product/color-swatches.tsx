@@ -94,7 +94,7 @@ export function ColorSwatches() {
   return (
     <div
       aria-label="Colour"
-      className="group/sw mt-1 mb-2 flex flex-wrap items-center gap-x-8 gap-y-3 sm:gap-x-6"
+      className="group/sw mt-1 mb-2 sm:mb-1.5 flex flex-wrap items-center gap-x-8 gap-y-3 sm:gap-x-6"
       role="list"
     >
       {family.map((p, i) => {

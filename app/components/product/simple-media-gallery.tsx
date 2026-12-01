@@ -130,7 +130,7 @@ import type {
               );
             })}
           </CarouselContent>
-          <div className="mt-3 -mb-3 flex items-center justify-center">
+          <div className="mt-3 flex items-center justify-center">
             <Badge variant="outline">
               <CarouselCounter>
                 <span>{medias.length}</span>
