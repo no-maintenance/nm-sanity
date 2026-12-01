@@ -102,7 +102,7 @@ export function ColorSwatches() {
           >
             {soldOut && (
               <span className="absolute inset-0 flex items-center justify-center">
-                <span className="block h-px w-full rotate-45 bg-foreground/60" />
+                <span className="block h-0.5 w-full rotate-45 bg-foreground/60" />
               </span>
             )}
           </Link>
