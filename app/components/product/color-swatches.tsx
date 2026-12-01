@@ -50,19 +50,15 @@ export function ColorSwatches() {
     title: product.title,
   };
 
-  // Keep the family's own order (the colour-group list, identical for every
-  // member) so the row never reshuffles when you click between colours; the
-  // current product just takes its live data in place. If a product somehow
-  // isn't in its own list, it goes last rather than first for the same reason.
+  // The colour being viewed leads (Daniel, 2026-12-01: "whichever product is
+  // showing, that colour should be first"), then the rest of the family in its
+  // fixed list order, deduped by handle. Same rule as the collection cards.
   const seen = new Set<string>();
-  const inList = refs.some((r) => r.handle === product.handle);
-  const family = (inList ? refs : [...refs, self])
-    .map((p) => (p.handle === product.handle ? {...p, ...self} : p))
-    .filter((p) => {
-      if (!p.handle || seen.has(p.handle)) return false;
-      seen.add(p.handle);
-      return true;
-    });
+  const family = [self, ...refs].filter((p) => {
+    if (!p.handle || seen.has(p.handle)) return false;
+    seen.add(p.handle);
+    return true;
+  });
 
   if (family.length < 2) return null;
 
@@ -110,7 +106,7 @@ export function ColorSwatches() {
             />
             {soldOut && (
               <span className="absolute inset-0 flex items-center justify-center">
-                <span className="block h-0.5 w-full rotate-45 bg-black" />
+                <span className="block h-[1.5px] w-full rotate-45 bg-black" />
               </span>
             )}
           </Link>

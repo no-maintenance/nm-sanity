@@ -119,7 +119,7 @@ export function ProductCardSwatches(props: {
             />
             {soldOut && (
               <span className="absolute inset-0 flex items-center justify-center">
-                <span className="block h-0.5 w-full rotate-45 bg-black" />
+                <span className="block h-[1.5px] w-full rotate-45 bg-black" />
               </span>
             )}
           </span>
