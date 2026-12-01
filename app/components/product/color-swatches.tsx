@@ -92,7 +92,7 @@ export function ColorSwatches() {
               // leaves the selected one and follows the cursor instead
               isCurrent && 'ring-1 group-hover/sw:not-hover:ring-0',
               'hover:ring-1',
-              soldOut && 'opacity-40',
+              soldOut && 'opacity-20',
             )}
             key={p.handle}
             prefetch="intent"

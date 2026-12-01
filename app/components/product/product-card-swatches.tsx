@@ -100,7 +100,7 @@ export function ProductCardSwatches(props: {
               swatch?.isLight && 'border border-border',
               isCurrent && 'ring-1 group-hover/csw:not-hover:ring-0',
               'hover:ring-1',
-              soldOut && 'opacity-40',
+              soldOut && 'opacity-20',
             )}
             key={p.handle}
             onClick={go}
