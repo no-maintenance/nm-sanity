@@ -158,7 +158,11 @@ function MobileCarousel({
             );
           })}
         </CarouselContent>
-        <CarouselPagination />
+        {/* the dash buttons carry 16px of tap-padding; trim the bottom so the
+            product info sits close under the dashes on mobile */}
+        <div className="[&_button]:pb-1">
+          <CarouselPagination />
+        </div>
       </div>
     </Carousel>
   );
