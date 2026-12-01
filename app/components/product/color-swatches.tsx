@@ -105,7 +105,7 @@ export function ColorSwatches() {
                 on top stays solid black */}
             <span
               aria-hidden
-              className={cn('absolute inset-0 rounded-full', soldOut && 'opacity-80')}
+              className={cn('absolute inset-0 rounded-full', soldOut && 'opacity-70')}
               style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
             />
             {soldOut && (

@@ -52,17 +52,15 @@ export function ProductCardSwatches(props: {
   const refs = (siblings ?? []).filter((s) => s?.handle);
   if (!currentHandle || refs.length === 0) return null;
 
-  // Keep the family's own order (same list for every member) so the circles
-  // never reshuffle between colourways; the current one is marked in place.
+  // The card's own colour leads (Daniel, 2026-12-01: "whichever product is
+  // showing, that colour should be first"), then the rest of the family in
+  // its fixed list order, deduped by handle.
   const seen = new Set<string>();
-  const inList = refs.some((r) => r.handle === currentHandle);
-  const family = (inList ? refs : [...refs, {handle: currentHandle}]).filter(
-    (p) => {
-      if (!p.handle || seen.has(p.handle)) return false;
-      seen.add(p.handle);
-      return true;
-    },
-  ) as CardSibling[];
+  const family = [{handle: currentHandle}, ...refs].filter((p) => {
+    if (!p.handle || seen.has(p.handle)) return false;
+    seen.add(p.handle);
+    return true;
+  }) as CardSibling[];
 
   if (family.length < 2) return null;
 
@@ -116,7 +114,7 @@ export function ProductCardSwatches(props: {
                 on top stays solid black */}
             <span
               aria-hidden
-              className={cn('absolute inset-0 rounded-full', soldOut && 'opacity-80')}
+              className={cn('absolute inset-0 rounded-full', soldOut && 'opacity-70')}
               style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
             />
             {soldOut && (
