@@ -98,9 +98,10 @@ export function ProductCardSwatches(props: {
               'relative block size-4 shrink-0 cursor-pointer rounded-full ring-foreground ring-offset-2 ring-offset-background transition-shadow',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               swatch?.isLight && 'border border-border',
-              isCurrent && 'ring-1 group-hover/csw:not-hover:ring-0',
+              // transparent + no offset (not ring-0) so no hairline/white halo remains
+              isCurrent &&
+                'ring-1 group-hover/csw:not-hover:ring-transparent group-hover/csw:not-hover:ring-offset-0',
               'hover:ring-1',
-              soldOut && 'opacity-20',
             )}
             key={p.handle}
             onClick={go}
@@ -109,12 +110,18 @@ export function ProductCardSwatches(props: {
             }}
             onMouseEnter={() => onHover(isCurrent ? null : sibling)}
             role="link"
-            style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
             tabIndex={0}
           >
+            {/* colour fill — only this layer fades when sold out, so the slash
+                on top stays solid black */}
+            <span
+              aria-hidden
+              className={cn('absolute inset-0 rounded-full', soldOut && 'opacity-80')}
+              style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
+            />
             {soldOut && (
               <span className="absolute inset-0 flex items-center justify-center">
-                <span className="block h-0.5 w-full rotate-45 bg-foreground/60" />
+                <span className="block h-0.5 w-full rotate-45 bg-black" />
               </span>
             )}
           </span>

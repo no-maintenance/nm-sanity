@@ -90,19 +90,27 @@ export function ColorSwatches() {
               swatch?.isLight && 'border border-border',
               // selected wears the ring; while any sibling is hovered the ring
               // leaves the selected one and follows the cursor instead
-              isCurrent && 'ring-1 group-hover/sw:not-hover:ring-0',
+              // (transparent + no offset, not ring-0: a zero-width ring still leaves an
+              // anti-aliased hairline under the white offset ring)
+              isCurrent &&
+                'ring-1 group-hover/sw:not-hover:ring-transparent group-hover/sw:not-hover:ring-offset-0',
               'hover:ring-1',
-              soldOut && 'opacity-20',
             )}
             key={p.handle}
             prefetch="intent"
             role="listitem"
-            style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
             to={`${productsPath}/${p.handle}`}
           >
+            {/* colour fill — only this layer fades when sold out, so the slash
+                on top stays solid black */}
+            <span
+              aria-hidden
+              className={cn('absolute inset-0 rounded-full', soldOut && 'opacity-80')}
+              style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
+            />
             {soldOut && (
               <span className="absolute inset-0 flex items-center justify-center">
-                <span className="block h-0.5 w-full rotate-45 bg-foreground/60" />
+                <span className="block h-0.5 w-full rotate-45 bg-black" />
               </span>
             )}
           </Link>
