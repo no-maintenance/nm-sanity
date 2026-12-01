@@ -3,6 +3,8 @@ import {Link, useLoaderData, useLocation} from '@remix-run/react';
 import {useLocalePath} from '~/hooks/use-locale-path';
 import {resolveSwatch, swatchFromHex} from '~/lib/color-swatch';
 import {splitTitleNameColor} from '~/lib/product-title';
+import {SIZE_VARIANT_OPTION_NAME} from '~/lib/shopify-collection';
+import {abbreviateSize} from '~/lib/size-label';
 import {cn} from '~/lib/utils';
 
 type LinkedProduct = {
@@ -23,8 +25,10 @@ type LinkedProduct = {
  *  - the colour name is already shown by the title block, so no label here
  *  - the selected colour wears a thin dark ring with a white gap
  *  - desktop hover only MOVES the ring to the hovered circle; click navigates
- *  - horizontal spacing is the size row's gap (gap-x-8 / sm:gap-x-6) so the two
- *    rows line up exactly
+ *  - the circles line up with the size labels beneath them: circle i sits in
+ *    an invisible slot exactly as wide as size label i (same font classes as
+ *    the size pills) and the row uses the size row's gap (gap-x-8 /
+ *    sm:gap-x-6), so the centres match on every screen without measuring
  *  - each circle is ONE flat colour: the product's `custom.swatch_color`
  *    (measured most-prevalent garment colour, merchant-overridable), falling
  *    back to a colour-name match. The product photo is never used.
@@ -76,54 +80,83 @@ export function ColorSwatches() {
 
   if (family.length < 2) return null;
 
+  // Size labels exactly as the size row renders them (same option, same
+  // abbreviation), so slot i below can mirror the width of size pill i.
+  const sizeOption = (product.options ?? []).find(
+    (o: {name?: string}) =>
+      (o?.name ?? '').trim().toLowerCase() ===
+      SIZE_VARIANT_OPTION_NAME.toLowerCase(),
+  );
+  const sizeLabels: string[] = (sizeOption?.values ?? []).map((v: string) =>
+    abbreviateSize(v),
+  );
+
   return (
     <div
       aria-label="Colour"
       className="group/sw mt-1 mb-1 flex flex-wrap items-center gap-x-8 gap-y-3 sm:gap-x-6"
       role="list"
     >
-      {family.map((p) => {
+      {family.map((p, i) => {
         const isCurrent = p.handle === product.handle;
         const colorName = splitTitleNameColor(p.title).color || p.title || '';
         const swatch =
           swatchFromHex(p.swatchColor?.value) ?? resolveSwatch(colorName);
         const soldOut = p.availableForSale === false;
+        const slotLabel = sizeLabels[i];
 
         return (
           <Link
             aria-current={isCurrent ? 'true' : undefined}
             aria-label={colorName}
             className={cn(
-              'relative block size-4 shrink-0 rounded-full ring-foreground ring-offset-2 ring-offset-background transition-shadow',
-              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-              // light colours need a hairline so the circle stays visible on white
-              swatch?.isLight && 'border border-border',
-              // selected wears the ring; while any sibling is hovered the ring
-              // leaves the selected one and follows the cursor instead
-              // (transparent + no offset, not ring-0: a zero-width ring still leaves an
-              // anti-aliased hairline under the white offset ring)
-              isCurrent &&
-                'ring-1 group-hover/sw:not-hover:ring-transparent group-hover/sw:not-hover:ring-offset-0',
-              'hover:ring-1',
+              // the slot: as wide as the matching size label (or the circle
+              // itself when there's no label to mirror), as tall as the circle
+              'group/slot relative flex h-4 shrink-0 items-center justify-center focus-visible:outline-hidden',
+              !slotLabel && 'min-w-4',
             )}
             key={p.handle}
             prefetch="intent"
             role="listitem"
-            state={{swatchAnchor: lead}}
             to={`${productsPath}/${p.handle}`}
           >
-            {/* colour fill — only this layer fades when sold out, so the slash
-                on top stays solid black */}
-            <span
-              aria-hidden
-              className={cn('absolute inset-0 rounded-full', soldOut && 'opacity-70')}
-              style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
-            />
-            {soldOut && (
-              <span className="absolute inset-0 flex items-center justify-center">
-                <span className="block h-[1.5px] w-full rotate-45 bg-black" />
+            {slotLabel && (
+              <span
+                aria-hidden
+                className="invisible inline-block h-0 overflow-hidden text-xs leading-none whitespace-nowrap sm:text-sm"
+              >
+                {slotLabel}
               </span>
             )}
+            <span
+              aria-hidden
+              className={cn(
+                'absolute top-1/2 left-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full ring-foreground ring-offset-2 ring-offset-background transition-shadow',
+                'group-focus-visible/slot:ring-2 group-focus-visible/slot:ring-ring',
+                // light colours need a hairline so the circle stays visible on white
+                swatch?.isLight && 'border border-border',
+                // selected wears the ring; while any sibling is hovered the ring
+                // leaves the selected one and follows the cursor instead
+                // (transparent + no offset, not ring-0: a zero-width ring still leaves an
+                // anti-aliased hairline under the white offset ring)
+                isCurrent &&
+                  'ring-1 group-hover/sw:not-hover:ring-transparent group-hover/sw:not-hover:ring-offset-0',
+                'hover:ring-1',
+              )}
+            >
+              {/* colour fill — only this layer fades when sold out, so the slash
+                  on top stays solid black */}
+              <span
+                aria-hidden
+                className={cn('absolute inset-0 rounded-full', soldOut && 'opacity-70')}
+                style={{background: swatch?.background ?? 'rgb(var(--muted))'}}
+              />
+              {soldOut && (
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="block h-[1.5px] w-full rotate-45 bg-black" />
+                </span>
+              )}
+            </span>
           </Link>
         );
       })}
