@@ -27,11 +27,15 @@ export function ProductForm(props: AddToCartButtonBlockProps) {
   if (variantsContextData?.variants) {
     return (
       <div className={containerClass}>
-        <ColorSwatches />
-        <VariantSelector
-          options={product.options}
-          variants={variantsContextData?.variants}
-        />
+        {/* Colours + sizes share one block so the grid gap doesn't open up
+            between them — the mock stacks the two rows closely. */}
+        <div>
+          <ColorSwatches />
+          <VariantSelector
+            options={product.options}
+            variants={variantsContextData?.variants}
+          />
+        </div>
         <AddToCartForm
           showQuantitySelector={showQuantitySelector}
           showShopPay={props.shopPayButton}
@@ -47,8 +51,10 @@ export function ProductForm(props: AddToCartButtonBlockProps) {
 
   return (
     <div className={containerClass}>
-      <ColorSwatches />
-      <VariantSelector options={product.options} variants={variants} />
+      <div>
+        <ColorSwatches />
+        <VariantSelector options={product.options} variants={variants} />
+      </div>
       <AddToCartForm
         showQuantitySelector={showQuantitySelector}
         showShopPay={props.shopPayButton}

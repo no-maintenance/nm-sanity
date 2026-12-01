@@ -58,7 +58,7 @@ export function ColorSwatches() {
   return (
     <div
       aria-label="Colour"
-      className="group/sw mt-1 flex flex-wrap items-center gap-x-8 gap-y-3 sm:gap-x-6"
+      className="group/sw mt-1 mb-1 flex flex-wrap items-center gap-x-8 gap-y-3 sm:gap-x-6"
       role="list"
     >
       {family.map((p) => {
@@ -81,7 +81,7 @@ export function ColorSwatches() {
             aria-current={isCurrent ? 'true' : undefined}
             aria-label={colorName}
             className={cn(
-              'relative block size-5 shrink-0 rounded-full ring-foreground ring-offset-2 ring-offset-background transition-shadow',
+              'relative block size-4 shrink-0 rounded-full ring-foreground ring-offset-2 ring-offset-background transition-shadow',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               // light colours need a hairline so the circle stays visible on white
               swatch?.isLight && 'border border-border',
