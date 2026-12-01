@@ -63,7 +63,7 @@ function buildHeroImage(
   };
 }
 
-function buildCss(desktopRatio: string, headlineFontSize: string, headlineFontSizeMobile: string) {
+function buildCss(desktopRatio: string, headlineFontSize: string, headlineFontSizeMobile: string, hasHeadline: boolean) {
   return `
 /* expose the desktop hero's aspect ratio so sibling sections (e.g. the home
    tiles) can match the hero's height and stay in sync on image swaps. */
@@ -103,7 +103,9 @@ function buildCss(desktopRatio: string, headlineFontSize: string, headlineFontSi
   object-position: center center;
   display: block;
 }
-/* left scrim so the white headline stays legible over the photo */
+${hasHeadline ? `/* left scrim so the white headline stays legible over the photo.
+   Only emitted when there IS a headline — otherwise it just darkens the left
+   edge of the image for no reason. */
 .crash-denim::after {
   content: "";
   position: absolute;
@@ -111,7 +113,7 @@ function buildCss(desktopRatio: string, headlineFontSize: string, headlineFontSi
   background: linear-gradient(to right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 50%);
   z-index: 0;
   pointer-events: none;
-}
+}` : ''}
 .crash-denim__title {
   position: absolute;
   /* left edge, vertically centered */
@@ -208,7 +210,7 @@ export function CrashDenimHero() {
       className="crash-denim"
       aria-label={headline ? `Shop ${headline}` : 'Shop New Arrivals'}
     >
-      <style dangerouslySetInnerHTML={{__html: buildCss(desktopRatio, headlineFontSize, headlineFontSizeMobile)}} />
+      <style dangerouslySetInnerHTML={{__html: buildCss(desktopRatio, headlineFontSize, headlineFontSizeMobile, Boolean(headline))}} />
       <picture>
         <source
           media="(max-width: 768px)"
