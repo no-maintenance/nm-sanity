@@ -46,9 +46,10 @@ export type CardSibling = {
  *  - each circle is ONE flat colour (`custom.swatch_color`, else a colour-name
  *    match); the product photo is never used as the circle fill
  *
- * The whole card is already one <Link>, and anchors can't nest, so each circle
- * is a keyboard-focusable element that stops the card's own navigation and
- * routes to the sibling itself. Renders nothing when there's no colour family.
+ * The row sits OUTSIDE the card's <Link> (over the image via a relative
+ * wrapper) so a tap that lands before the JS is active does nothing instead of
+ * falling through to the card's link. Renders nothing when there's no colour
+ * family.
  */
 export function ProductCardSwatches(props: {
   currentHandle?: string;
@@ -113,7 +114,10 @@ export function ProductCardSwatches(props: {
         const go = (e: {preventDefault: () => void; stopPropagation: () => void}) => {
           e.preventDefault();
           e.stopPropagation();
-          if (tapSelects && onSelect) {
+          // decide at tap time too, in case the tap lands before the effect ran
+          const touch =
+            tapSelects || window.matchMedia('(hover: none)').matches;
+          if (touch && onSelect) {
             // phone: switch the card in place (own colour → back to the card's product)
             onSelect(isCurrent ? null : sibling);
             return;

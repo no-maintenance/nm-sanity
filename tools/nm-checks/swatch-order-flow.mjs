@@ -22,8 +22,8 @@ await clickSwatch('Brown'); await waitPath('jacket-brown'); log('  click Brown  
 await goto(BASE+'/products/202xx-leather-trucker-jacket-black'); log('direct: black PDP (expect Black*, Brown)', await ev(ORDER));
 await clickSwatch('Brown'); await waitPath('jacket-brown'); log('  click Brown  (expect Black, Brown*)', await ev(ORDER));
 await goto(BASE+'/collections/new-arrivals');
-const cardOrder=await ev(`[...document.querySelectorAll('a[href*="velum-officer-pants-dust-2"] [role=link][aria-label]')].map(x=>x.getAttribute('aria-label')+(x.getAttribute('aria-current')?'*':'')).join(', ')`);
+const cardOrder=await ev(`[...document.querySelector('a[href*="velum-officer-pants-dust-2"]').closest('[class*="group/card"]').querySelectorAll('[role=link][aria-label]')].map(x=>x.getAttribute('aria-label')+(x.getAttribute('aria-current')?'*':'')).join(', ')`);
 log('card velum dust-2', cardOrder);
-await ev(`document.querySelector('a[href*="velum-officer-pants-dust-2"] [role=link][aria-label="Olive"]').click()`); await waitPath('velum-officer-pants'); 
+await ev(`document.querySelector('a[href*="velum-officer-pants-dust-2"]').closest('[class*="group/card"]').querySelector('[role=link][aria-label="Olive"]').click()`); await waitPath('velum-officer-pants'); 
 log('  click Olive circle (expect Dust, …, Olive*)', await ev(ORDER)+'   @ '+await ev('location.pathname'));
 try{process.kill(-ch.pid);}catch{} process.exit(0);

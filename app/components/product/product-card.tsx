@@ -152,19 +152,24 @@ export function ProductCard(props: {
   return (
     <>
       {!skeleton && product && firstVariant ? (
-        <Link
-          prefetch="intent"
-          // a selected (tapped) colour makes the photo open THAT product, and
-          // the product page keeps this card's colour order
-          state={selectedSibling ? {swatchAnchor: product.handle} : undefined}
-          to={selectedSibling?.handle ? `${productsPath}/${selectedSibling.handle}` : path}
+        <Card
+          className={cn(cardClass, 'group/card')}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
         >
-          <Card
-            className={cn(cardClass, 'group/card')}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-          >
-            {currentImage && (
+          {currentImage && (
+            // The colour row lives OUTSIDE the link (sibling of it, over the
+            // image) so a tap on a circle can never fall through to the card's
+            // navigation — not even before the page's JS is active.
+            <div className="relative">
+            <Link
+              className="block"
+              prefetch="intent"
+              // a selected (tapped) colour makes the photo open THAT product, and
+              // the product page keeps this card's colour order
+              state={selectedSibling ? {swatchAnchor: product.handle} : undefined}
+              to={selectedSibling?.handle ? `${productsPath}/${selectedSibling.handle}` : path}
+            >
               <CardMedia
                 aspectRatio={aspectRatio}
                 className={cn(
@@ -228,17 +233,25 @@ export function ProductCard(props: {
                   shippingBeginsDate={shippingBeginsDate}
                   variants={badgeVariants}
                 />
-                <ProductCardSwatches
-                  currentHandle={product?.handle}
-                  currentSwatchColor={(product as any)?.swatchColor?.value ?? null}
-                  currentTitle={product?.title}
-                  onHover={setHoverSibling}
-                  onSelect={setSelectedSibling}
-                  selectedHandle={selectedSibling?.handle ?? product?.handle}
-                  siblings={colorSiblings}
-                />
               </CardMedia>
-            )}
+            </Link>
+            <ProductCardSwatches
+              currentHandle={product?.handle}
+              currentSwatchColor={(product as any)?.swatchColor?.value ?? null}
+              currentTitle={product?.title}
+              onHover={setHoverSibling}
+              onSelect={setSelectedSibling}
+              selectedHandle={selectedSibling?.handle ?? product?.handle}
+              siblings={colorSiblings}
+            />
+            </div>
+          )}
+          <Link
+            className="block"
+            prefetch="intent"
+            state={selectedSibling ? {swatchAnchor: product.handle} : undefined}
+            to={selectedSibling?.handle ? `${productsPath}/${selectedSibling.handle}` : path}
+          >
             <CardContent className="pl-0 pt-2 pb-0 space-y-1">
               {/* Name on the first line, colour (grey) on the second — no
                   " - " separator. The type steps down on narrow screens so
@@ -281,8 +294,8 @@ export function ProductCard(props: {
                 </div>
               </div>
             </CardContent>
-          </Card>
-        </Link>
+          </Link>
+        </Card>
       ) : skeleton ? (
         <Card className={cn('animate-pulse', cardClass)}>
           <CardMedia aspectRatio={aspectRatio}>
