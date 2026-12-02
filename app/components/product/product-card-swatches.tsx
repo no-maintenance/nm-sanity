@@ -91,15 +91,21 @@ export function ProductCardSwatches(props: {
 
   if (family.length < 2) return null;
 
+  // Phones: never a second row — show at most MOBILE_MAX circles (the card's
+  // own colour is always first, so it is always among them) and hide the rest.
+  // Desktop shows the whole family. (Daniel, 2026-12-02)
+  const MOBILE_MAX = 5;
+
   return (
     <div
       aria-label="Colours"
-      className="group/csw absolute bottom-0 left-0 z-5 m-2 flex flex-wrap items-center gap-x-4 gap-y-2"
+      className="group/csw absolute bottom-0 left-0 z-5 m-2 flex flex-wrap items-center gap-x-4 gap-y-2 max-md:flex-nowrap"
       onMouseLeave={() => onHover(null)}
       role="list"
     >
-      {family.map((p) => {
+      {family.map((p, index) => {
         const isCurrent = p.handle === currentHandle;
+        const hiddenOnMobile = index >= MOBILE_MAX;
         // the ring marks the colour the card is showing (a tapped selection, or its own)
         const isShown = p.handle === (selectedHandle ?? currentHandle);
         const sibling = refs.find((r) => r.handle === p.handle) ?? null;
@@ -134,6 +140,7 @@ export function ProductCardSwatches(props: {
               'relative block size-4 shrink-0 cursor-pointer rounded-full ring-foreground ring-offset-2 ring-offset-background transition-shadow',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               swatch?.isLight && 'border border-border',
+              hiddenOnMobile && 'max-md:hidden',
               // transparent + no offset (not ring-0) so no hairline/white halo remains
               isShown &&
                 'ring-1 group-hover/csw:not-hover:ring-transparent group-hover/csw:not-hover:ring-offset-0',
