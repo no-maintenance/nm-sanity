@@ -43,9 +43,10 @@ export function ProductCard(props: {
   const style = data?.settings?.productCards?.style;
   const textAlignment = data?.settings?.productCards?.textAlignment || 'left';
   const aspectRatio = data?.settings?.productCards?.imageAspectRatio || 'video';
-  const shippingBeginsDate = showShippingLabel
-    ? data?.shippingLabels?.find((l) => l.handle === product?.handle)?.date
-    : undefined;
+  const shippingLabelFor = (handle?: string) =>
+    showShippingLabel && handle
+      ? data?.shippingLabels?.find((l) => l.handle === handle)?.date
+      : undefined;
   const variants = product?.variants?.nodes.length
     ? flattenConnection(product?.variants)
     : null;
@@ -77,12 +78,28 @@ export function ProductCard(props: {
   // on top of the image (overriding the usual second-photo hover swap), and its
   // name/colour line + size availability below.
   const [hoverSibling, setHoverSibling] = useState<CardSibling | null>(null);
+  // Touch devices: a tapped colour circle selects that colour on the card
+  // (photo, name/colour, sizes, ring) instead of navigating; tapping the photo
+  // then opens the selected colour's product page.
+  const [selectedSibling, setSelectedSibling] = useState<CardSibling | null>(null);
+  const shownSibling = hoverSibling ?? selectedSibling;
   const colorSiblings = (product as any)?.colorGroup?.references?.nodes ?? null;
-  const hoverColorImage = hoverSibling?.featuredImage ?? null;
+  const hoverColorImage = shownSibling?.featuredImage ?? null;
   const {color: shownColor, name: shownName} = splitTitleNameColor(
-    hoverSibling?.title ?? product?.title,
+    shownSibling?.title ?? product?.title,
   );
-  const shownVariants = hoverSibling?.variants?.nodes ?? variants;
+  const shownVariants = shownSibling?.variants?.nodes ?? variants;
+  const productsPath = useLocalePath({path: '/products'});
+  // Badges (SHIPS pill, SALE) follow the shown colour too (Daniel, 2026-12-01).
+  const shownHandle = shownSibling?.handle ?? product?.handle;
+  const shippingBeginsDate = shippingLabelFor(shownHandle);
+  const badgeVariants = (shownSibling?.variants?.nodes ??
+    product?.variants.nodes) as any;
+  // Price (and sold-out state) follow the shown colour as well, when it differs.
+  const shownFirstVariant = (shownSibling?.variants?.nodes?.[0] as any) ?? firstVariant;
+  const shownSoldOut = shownSibling
+    ? (shownSibling.variants?.nodes ?? []).every((v) => !v.availableForSale)
+    : allVariantsSoldOut;
 
 
  
@@ -135,7 +152,13 @@ export function ProductCard(props: {
   return (
     <>
       {!skeleton && product && firstVariant ? (
-        <Link prefetch="intent" to={path}>
+        <Link
+          prefetch="intent"
+          // a selected (tapped) colour makes the photo open THAT product, and
+          // the product page keeps this card's colour order
+          state={selectedSibling ? {swatchAnchor: product.handle} : undefined}
+          to={selectedSibling?.handle ? `${productsPath}/${selectedSibling.handle}` : path}
+        >
           <Card
             className={cn(cardClass, 'group/card')}
             onMouseEnter={() => setIsHovered(true)}
@@ -203,13 +226,15 @@ export function ProductCard(props: {
                   compact={columns?.mobile === 2}
                   layout="card"
                   shippingBeginsDate={shippingBeginsDate}
-                  variants={product?.variants.nodes}
+                  variants={badgeVariants}
                 />
                 <ProductCardSwatches
                   currentHandle={product?.handle}
                   currentSwatchColor={(product as any)?.swatchColor?.value ?? null}
                   currentTitle={product?.title}
                   onHover={setHoverSibling}
+                  onSelect={setSelectedSibling}
+                  selectedHandle={selectedSibling?.handle ?? product?.handle}
                   siblings={colorSiblings}
                 />
               </CardMedia>
@@ -235,16 +260,16 @@ export function ProductCard(props: {
                 </div>
 
                 <div className={cn(priceClass, 'group-hover/card:hidden flex gap-4')}>
-                  {!allVariantsSoldOut ? (
+                  {!shownSoldOut && shownFirstVariant?.price ? (
                     <>
                       <ShopifyMoney
                         className="text-sm md:text-base"
-                        data={firstVariant.price}
+                        data={shownFirstVariant.price}
                       />
-                      {firstVariant.compareAtPrice && (
+                      {shownFirstVariant.compareAtPrice && (
                         <ShopifyMoney
                           className="text-sm line-through md:text-base opacity-50"
-                          data={firstVariant.compareAtPrice}
+                          data={shownFirstVariant.compareAtPrice}
                         />
                       )}
                     </>

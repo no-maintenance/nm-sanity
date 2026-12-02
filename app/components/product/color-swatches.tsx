@@ -118,6 +118,8 @@ export function ColorSwatches() {
             key={p.handle}
             prefetch="intent"
             role="listitem"
+            // carry the entry colour so the row stays frozen across colour clicks
+            state={{swatchAnchor: lead}}
             to={`${productsPath}/${p.handle}`}
           >
             {slotLabel && (

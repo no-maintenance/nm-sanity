@@ -1,4 +1,5 @@
 import {useNavigate} from '@remix-run/react';
+import {useEffect, useState} from 'react';
 
 import {useLocalePath} from '~/hooks/use-locale-path';
 import {resolveSwatch, swatchFromHex} from '~/lib/color-swatch';
@@ -20,7 +21,15 @@ export type CardSibling = {
   id?: string;
   swatchColor?: {value?: null | string} | null;
   title?: string;
-  variants?: {nodes: {availableForSale: boolean; id?: string; title: string}[]} | null;
+  variants?: {
+    nodes: {
+      availableForSale: boolean;
+      compareAtPrice?: {amount: string; currencyCode: string} | null;
+      id?: string;
+      price?: {amount: string; currencyCode: string} | null;
+      title: string;
+    }[];
+  } | null;
 };
 
 /**
@@ -30,7 +39,10 @@ export type CardSibling = {
  *  - hovering a circle previews that colour on the card — its first photo,
  *    its name/colour line and its size availability (reported up via
  *    `onHover` with the whole sibling) — and moves the ring to the hovered circle
- *  - clicking / tapping a circle opens that colour's product page
+ *  - desktop: clicking a circle opens that colour's product page
+ *  - touch (no hover): tapping a circle SELECTS that colour on the card instead
+ *    — photo, name/colour line, sizes and the ring switch, and only tapping the
+ *    photo opens the (selected) product page (Daniel, 2026-12-01)
  *  - each circle is ONE flat colour (`custom.swatch_color`, else a colour-name
  *    match); the product photo is never used as the circle fill
  *
@@ -43,11 +55,25 @@ export function ProductCardSwatches(props: {
   currentSwatchColor?: null | string;
   currentTitle?: null | string;
   onHover: (sibling: CardSibling | null) => void;
+  /** Touch devices: a tapped colour becomes the card's selected colour. */
+  onSelect?: (sibling: CardSibling | null) => void;
+  /** Handle of the colour currently shown on the card (selected or own). */
+  selectedHandle?: string;
   siblings?: CardSibling[] | null;
 }) {
-  const {currentHandle, currentSwatchColor, currentTitle, onHover, siblings} = props;
+  const {currentHandle, currentSwatchColor, currentTitle, onHover, onSelect, selectedHandle, siblings} = props;
   const navigate = useNavigate();
   const productsPath = useLocalePath({path: '/products'});
+
+  // No hover available (phones/tablets) → tap selects instead of navigating.
+  const [tapSelects, setTapSelects] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: none)');
+    const update = () => setTapSelects(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   const refs = (siblings ?? []).filter((s) => s?.handle);
   if (!currentHandle || refs.length === 0) return null;
@@ -73,6 +99,8 @@ export function ProductCardSwatches(props: {
     >
       {family.map((p) => {
         const isCurrent = p.handle === currentHandle;
+        // the ring marks the colour the card is showing (a tapped selection, or its own)
+        const isShown = p.handle === (selectedHandle ?? currentHandle);
         const sibling = refs.find((r) => r.handle === p.handle) ?? null;
         const title = sibling?.title ?? (isCurrent ? currentTitle : undefined);
         const colorName = splitTitleNameColor(title).color || title || '';
@@ -85,20 +113,25 @@ export function ProductCardSwatches(props: {
         const go = (e: {preventDefault: () => void; stopPropagation: () => void}) => {
           e.preventDefault();
           e.stopPropagation();
+          if (tapSelects && onSelect) {
+            // phone: switch the card in place (own colour → back to the card's product)
+            onSelect(isCurrent ? null : sibling);
+            return;
+          }
           // carry the card's colour so the product page keeps this card's order
           if (!isCurrent) navigate(href, {state: {swatchAnchor: currentHandle}});
         };
 
         return (
           <span
-            aria-current={isCurrent ? 'true' : undefined}
+            aria-current={isShown ? 'true' : undefined}
             aria-label={colorName || p.handle}
             className={cn(
               'relative block size-4 shrink-0 cursor-pointer rounded-full ring-foreground ring-offset-2 ring-offset-background transition-shadow',
               'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
               swatch?.isLight && 'border border-border',
               // transparent + no offset (not ring-0) so no hairline/white halo remains
-              isCurrent &&
+              isShown &&
                 'ring-1 group-hover/csw:not-hover:ring-transparent group-hover/csw:not-hover:ring-offset-0',
               'hover:ring-1',
             )}

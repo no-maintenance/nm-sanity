@@ -130,6 +130,14 @@ export const PRODUCT_CARD_FRAGMENT = `#graphql
                 id
                 title
                 availableForSale
+                price {
+                  amount
+                  currencyCode
+                }
+                compareAtPrice {
+                  amount
+                  currencyCode
+                }
               }
             }
           }
