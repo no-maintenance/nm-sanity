@@ -51,6 +51,30 @@ query Product(
       description
       title
     }
+    swatchColor: metafield(namespace: "custom", key: "swatch_color") {
+      value
+    }
+    colorGroup: metafield(namespace: "custom", key: "color_group") {
+      references(first: 20) {
+        nodes {
+          ... on Product {
+            id
+            handle
+            title
+            availableForSale
+            swatchColor: metafield(namespace: "custom", key: "swatch_color") {
+              value
+            }
+            featuredImage {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+    }
   }
 }
 ${MEDIA_FRAGMENT}

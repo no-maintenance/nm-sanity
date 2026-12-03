@@ -134,7 +134,7 @@ function ProductInformationGrid({
   
   return (
     <div className="lg:container">
-      <div className={cn('grid gap-10 lg:grid-cols-12')}>
+      <div className={cn('grid gap-3 lg:gap-10 lg:grid-cols-12')}>
         <div
           className={cn(
             'lg:col-span-6',

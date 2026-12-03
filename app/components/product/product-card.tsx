@@ -14,6 +14,7 @@ import { cn } from '~/lib/utils';
 import { useRootLoaderData } from '~/root';
 
 import { ProductBadges } from '../blocks/price-block';
+import { ProductCardSwatches, type CardSibling } from './product-card-swatches';
 import { ShopifyImage } from '../shopify-image';
 import { ShopifyMoney } from '../shopify-money';
 import { Card, CardContent, CardMedia } from '../ui/card';
@@ -42,9 +43,10 @@ export function ProductCard(props: {
   const style = data?.settings?.productCards?.style;
   const textAlignment = data?.settings?.productCards?.textAlignment || 'left';
   const aspectRatio = data?.settings?.productCards?.imageAspectRatio || 'video';
-  const shippingBeginsDate = showShippingLabel
-    ? data?.shippingLabels?.find((l) => l.handle === product?.handle)?.date
-    : undefined;
+  const shippingLabelFor = (handle?: string) =>
+    showShippingLabel && handle
+      ? data?.shippingLabels?.find((l) => l.handle === handle)?.date
+      : undefined;
   const variants = product?.variants?.nodes.length
     ? flattenConnection(product?.variants)
     : null;
@@ -71,6 +73,33 @@ export function ProductCard(props: {
 
   const [isHovered, setIsHovered] = useState(false);
   const currentImage = isHovered && secondaryImage ? secondaryImage : primaryImage;
+
+  // Hovering a colour circle previews that colour on the card: its first photo
+  // on top of the image (overriding the usual second-photo hover swap), and its
+  // name/colour line + size availability below.
+  const [hoverSibling, setHoverSibling] = useState<CardSibling | null>(null);
+  // Touch devices: a tapped colour circle selects that colour on the card
+  // (photo, name/colour, sizes, ring) instead of navigating; tapping the photo
+  // then opens the selected colour's product page.
+  const [selectedSibling, setSelectedSibling] = useState<CardSibling | null>(null);
+  const shownSibling = hoverSibling ?? selectedSibling;
+  const colorSiblings = (product as any)?.colorGroup?.references?.nodes ?? null;
+  const hoverColorImage = shownSibling?.featuredImage ?? null;
+  const {color: shownColor, name: shownName} = splitTitleNameColor(
+    shownSibling?.title ?? product?.title,
+  );
+  const shownVariants = shownSibling?.variants?.nodes ?? variants;
+  const productsPath = useLocalePath({path: '/products'});
+  // Badges (SHIPS pill, SALE) follow the shown colour too (Daniel, 2026-12-01).
+  const shownHandle = shownSibling?.handle ?? product?.handle;
+  const shippingBeginsDate = shippingLabelFor(shownHandle);
+  const badgeVariants = (shownSibling?.variants?.nodes ??
+    product?.variants.nodes) as any;
+  // Price (and sold-out state) follow the shown colour as well, when it differs.
+  const shownFirstVariant = (shownSibling?.variants?.nodes?.[0] as any) ?? firstVariant;
+  const shownSoldOut = shownSibling
+    ? (shownSibling.variants?.nodes ?? []).every((v) => !v.availableForSale)
+    : allVariantsSoldOut;
 
 
  
@@ -123,13 +152,24 @@ export function ProductCard(props: {
   return (
     <>
       {!skeleton && product && firstVariant ? (
-        <Link prefetch="intent" to={path}>
-          <Card
-            className={cn(cardClass, 'group/card')}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-          >
-            {currentImage && (
+        <Card
+          className={cn(cardClass, 'group/card')}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          {currentImage && (
+            // The colour row lives OUTSIDE the link (sibling of it, over the
+            // image) so a tap on a circle can never fall through to the card's
+            // navigation — not even before the page's JS is active.
+            <div className="relative">
+            <Link
+              className="block"
+              prefetch="intent"
+              // a selected (tapped) colour makes the photo open THAT product, and
+              // the product page keeps this card's colour order
+              state={selectedSibling ? {swatchAnchor: product.handle} : undefined}
+              to={selectedSibling?.handle ? `${productsPath}/${selectedSibling.handle}` : path}
+            >
               <CardMedia
                 aspectRatio={aspectRatio}
                 className={cn(
@@ -171,14 +211,47 @@ export function ProductCard(props: {
                     className="absolute inset-0 opacity-0 group-hover/card:opacity-100"
                   />
                 )}
+                {hoverColorImage?.url && (
+                  <ShopifyImage
+                    aspectRatio={cn(
+                      aspectRatio === 'square' && '1/1',
+                      aspectRatio === 'video' && '16/9',
+                      aspectRatio === 'auto' &&
+                      `${hoverColorImage.width}/${hoverColorImage.height}`,
+                    )}
+                    crop="center"
+                    data={hoverColorImage}
+                    showBorder={false}
+                    showShadow={false}
+                    sizes={sizes}
+                    className="absolute inset-0 z-[2]"
+                  />
+                )}
                 <ProductBadges
                   compact={columns?.mobile === 2}
                   layout="card"
                   shippingBeginsDate={shippingBeginsDate}
-                  variants={product?.variants.nodes}
+                  variants={badgeVariants}
                 />
               </CardMedia>
-            )}
+            </Link>
+            <ProductCardSwatches
+              currentHandle={product?.handle}
+              currentSwatchColor={(product as any)?.swatchColor?.value ?? null}
+              currentTitle={product?.title}
+              onHover={setHoverSibling}
+              onSelect={setSelectedSibling}
+              selectedHandle={selectedSibling?.handle ?? product?.handle}
+              siblings={colorSiblings}
+            />
+            </div>
+          )}
+          <Link
+            className="block"
+            prefetch="intent"
+            state={selectedSibling ? {swatchAnchor: product.handle} : undefined}
+            to={selectedSibling?.handle ? `${productsPath}/${selectedSibling.handle}` : path}
+          >
             <CardContent className="pl-0 pt-2 pb-0 space-y-1">
               {/* Name on the first line, colour (grey) on the second — no
                   " - " separator. The type steps down on narrow screens so
@@ -188,28 +261,28 @@ export function ProductCard(props: {
                   always renders (a non-breaking space when a product has no
                   colour) so prices stay aligned across a row. */}
               <div className="underline-offset-4 max-sm:tracking-tight text-[10px] uppercase sm:text-[11px] md:text-xs">
-                <div className="truncate">{productName}</div>
-                <div className="truncate text-gray-500">{productColor || '\u00A0'}</div>
+                <div className="truncate">{shownName}</div>
+                <div className="truncate text-gray-500">{shownColor || '\u00A0'}</div>
               </div>
               <div className="gap-truncate-e h-10">
 
                 <div className={'hidden group-hover/card:block'}>
                   <div className={'flex gap-x-3  flex-wrap '}>
-                    <ProductCardVariants variants={variants} />
+                    <ProductCardVariants variants={shownVariants} />
                   </div>
                 </div>
 
                 <div className={cn(priceClass, 'group-hover/card:hidden flex gap-4')}>
-                  {!allVariantsSoldOut ? (
+                  {!shownSoldOut && shownFirstVariant?.price ? (
                     <>
                       <ShopifyMoney
                         className="text-sm md:text-base"
-                        data={firstVariant.price}
+                        data={shownFirstVariant.price}
                       />
-                      {firstVariant.compareAtPrice && (
+                      {shownFirstVariant.compareAtPrice && (
                         <ShopifyMoney
                           className="text-sm line-through md:text-base opacity-50"
-                          data={firstVariant.compareAtPrice}
+                          data={shownFirstVariant.compareAtPrice}
                         />
                       )}
                     </>
@@ -221,8 +294,8 @@ export function ProductCard(props: {
                 </div>
               </div>
             </CardContent>
-          </Card>
-        </Link>
+          </Link>
+        </Card>
       ) : skeleton ? (
         <Card className={cn('animate-pulse', cardClass)}>
           <CardMedia aspectRatio={aspectRatio}>
@@ -254,7 +327,9 @@ export function ProductCard(props: {
 function ProductCardVariants({
   variants,
 }: {
-  variants: ProductCardFragment['variants']['nodes'];
+  // Minimal shape so a hovered sibling colour's variants (title + availability
+  // only) can be shown in place of the card's own.
+  variants?: null | {availableForSale: boolean; title: string}[];
 }) {
   return (
     <>

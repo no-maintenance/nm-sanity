@@ -1,0 +1,22 @@
+import {spawn} from 'child_process';
+const BASE=process.argv[2]||'http://localhost:4010'; const CARD0=process.argv[3]||'a[href*="double-rivet-cowskin-leather-jacket-red"]'; const TAP=process.argv[4]||'Black';
+const PORT=9401, PROFILE='/tmp/nm-badge-'+PORT;
+const ch=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--disable-gpu','--hide-scrollbars',`--remote-debugging-port=${PORT}`,`--user-data-dir=${PROFILE}`],{stdio:'ignore',detached:true});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ws(){for(let i=0;i<40;i++){try{const j=await(await fetch(`http://localhost:${PORT}/json/list`)).json();const p=j.find(t=>t.type==='page');if(p?.webSocketDebuggerUrl)return p.webSocketDebuggerUrl;}catch{}await sleep(300);}throw new Error('no ws');}
+const sock=new WebSocket(await ws()); let id=0;const pend=new Map();
+const send=(m,p={})=>new Promise(r=>{const i=++id;pend.set(i,r);sock.send(JSON.stringify({id:i,method:m,params:p}));});
+await new Promise(r=>sock.onopen=r); sock.onmessage=e=>{const d=JSON.parse(e.data);if(d.id&&pend.has(d.id)){pend.get(d.id)(d.result);pend.delete(d.id);}};
+const ev=x=>send('Runtime.evaluate',{expression:x,returnByValue:true}).then(r=>r.result?.value);
+await send('Page.enable');await send('Runtime.enable');
+await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
+await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+await send('Emulation.setEmulatedMedia',{features:[{name:'hover',value:'none'},{name:'pointer',value:'coarse'}]});
+await send('Page.navigate',{url:BASE+'/collections/new-arrivals'});
+for(let i=0;i<40;i++){if(await ev(`!!document.querySelector('${CARD0} [role=link][aria-label]')`))break;await sleep(400);} await sleep(1200);
+await ev(`document.querySelectorAll('.nm-ds-backdrop').forEach(e=>e.remove()); const c0=document.querySelector('${CARD0}').closest('[class*="group/card"]'); c0.setAttribute('data-nm-card','1'); c0.scrollIntoView({block:'center'})`); await sleep(400);
+const state=()=>ev(`(()=>{const c=document.querySelector('[data-nm-card]');const ships=c.querySelector('[data-type="shipping-label"]');const sale=[...c.querySelectorAll('span,img,div')].find(e=>e.children.length===0&&/^sale$/i.test((e.textContent||e.alt||'').trim()));const priceRe=new RegExp('[$][0-9]');const priceTxt=[...c.querySelectorAll('span,div')].filter(e=>e.children.length===0&&priceRe.test(e.textContent)).map(e=>e.textContent.trim()).join(' / ');return JSON.stringify({price:priceTxt,colour:[...c.querySelectorAll('.truncate')][1]?.textContent.trim(),ships:ships?ships.textContent.trim():null,sale:!!sale,link:c.querySelector('a[href*="/products/"]').getAttribute('href').split('/').pop()})})()`);
+console.log('initial       ', await state());
+await ev(`document.querySelector('[data-nm-card] [role=link][aria-label="${TAP}"]').click()`); await sleep(900);
+console.log('tap '+TAP.padEnd(10), await state());
+try{process.kill(-ch.pid);}catch{} process.exit(0);

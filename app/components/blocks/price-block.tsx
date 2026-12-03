@@ -109,13 +109,16 @@ export function ProductBadges({
       )}
     >
       {shippingBeginsDate && (
-        // Same 22px height and 3px inset as the SALE pill so the two line up.
+        // 21px, not the SALE pill's 22px box: the SALE artwork's top/bottom rows are
+        // feathered, so its visible red pill measures ~21px on screen — match that
+        // (pixel-measured 44 vs 42 device px at 2x before this change). Same 3px
+        // inset; the row's items-center keeps both pills on one centre.
         <span
           className={cn(
             // text-[11.3px] (not text-xs/12px) so the uppercase letters match
             // the SALE badge image's cap-height (~8px); measured SHIPS was ~6%
             // taller at 12px.
-            'm-[3px] inline-flex h-[22px] items-center rounded-full bg-black px-3 text-[11.3px] font-semibold uppercase whitespace-nowrap text-white select-none',
+            'm-[3px] inline-flex h-[21px] items-center rounded-full bg-black px-3 text-[11.3px] font-semibold uppercase whitespace-nowrap text-white select-none',
             compact && 'max-sm:px-2 max-sm:text-[10px]',
           )}
           data-type="shipping-label"
