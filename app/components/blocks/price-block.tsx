@@ -7,6 +7,7 @@ import {useProduct} from '@shopify/hydrogen-react';
 
 import {useSanityThemeContent} from '~/hooks/use-sanity-theme-content';
 import {useSelectedVariant} from '~/hooks/use-selected-variant';
+import {useUiStrings} from '~/lib/ui-strings';
 import {cn} from '~/lib/utils';
 import {useRootLoaderData} from '~/root';
 
@@ -73,6 +74,7 @@ export function ProductBadges({
 }) {
   const {sanityRoot} = useRootLoaderData();
   const data = sanityRoot?.data;
+  const t = useUiStrings();
   const {themeContent} = useSanityThemeContent();
   const selectedVariant = useSelectedVariant({variants});
   const isSoldOut = !selectedVariant?.availableForSale;
@@ -123,7 +125,7 @@ export function ProductBadges({
           )}
           data-type="shipping-label"
         >
-          Ships {formatShippingBeginsDate(shippingBeginsDate)}
+          {t.ships} {formatShippingBeginsDate(shippingBeginsDate)}
         </span>
       )}
       {isOnSale && !isSoldOut && (

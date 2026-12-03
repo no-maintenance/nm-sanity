@@ -23,6 +23,7 @@ import type {
   Unit,
 } from '~/lib/size-guide';
 
+import {useUiStrings} from '~/lib/ui-strings';
 import {cn} from '~/lib/utils';
 import {GARMENTS, viewBoxFor} from '~/lib/size-guide-geometry';
 import {formatMeasurement, parseSizeChart} from '~/lib/size-guide';
@@ -601,6 +602,7 @@ function PlainTable({
   compact?: boolean;
   unit?: Unit;
 }) {
+  const t = useUiStrings();
   const cell = cn(
     'border border-neutral-300 px-1.5 md:px-4',
     compact ? 'py-1 md:py-1.5' : 'py-2.5',
@@ -623,7 +625,7 @@ function PlainTable({
       >
         <thead>
           <tr>
-            <th className={head}>Size</th>
+            <th className={head}>{t.size}</th>
             {chart.columns.map((c) => (
               <th className={head} key={c.key}>
                 {c.label}

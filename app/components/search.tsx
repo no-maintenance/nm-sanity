@@ -14,6 +14,7 @@ import {
     SearchQuery,
   } from 'types/shopify/storefrontapi.generated';
 import { Grid } from '~/components/layout/grid';
+import {useUiStrings} from '~/lib/ui-strings';
   import {Heading, Text} from '~/components/primatives/text';
   import {Button} from '~/components/ui/button';
   import { Card, CardContent, CardMedia } from '~/components/ui/card';
@@ -94,17 +95,18 @@ import { Grid } from '~/components/layout/grid';
       };
     }, []);
   
+    const t = useUiStrings();
     return (
       <Form method="get">
         <input
           defaultValue={searchTerm}
           name="q"
-          placeholder="Search…"
+          placeholder={t.searchPlaceholder}
           ref={inputRef}
           type="search"
         />
         &nbsp;
-        <button type="submit">Search</button>
+        <button type="submit">{t.search}</button>
       </Form>
     );
   }
@@ -163,9 +165,10 @@ function SearchResultsProductsGrid({
     products,
     searchTerm,
   }: Pick<SearchQuery, 'products'> & {searchTerm: string}) {
+    const t = useUiStrings();
     return (
       <div className="search-result">
-        <h2>Products</h2>
+        <h2>{t.products}</h2>
         <Pagination connection={products}>
           {({nodes, isLoading, NextLink, PreviousLink}) => {
             const ItemsMarkup = nodes.map((product) => {
@@ -215,7 +218,7 @@ function SearchResultsProductsGrid({
                 </div>
                 <div>
                   <NextLink>
-                    {isLoading ? 'Loading...' : <span>Load more ↓</span>}
+                    {isLoading ? t.loading : <span>{t.loadMore}</span>}
                   </NextLink>
                 </div>
               </div>
@@ -228,9 +231,10 @@ function SearchResultsProductsGrid({
   }
   
   function SearchResultPageGrid({pages}: Pick<SearchQuery, 'pages'>) {
+    const t = useUiStrings();
     return (
       <div className="search-result">
-        <h2>Pages</h2>
+        <h2>{t.pages}</h2>
         <div>
           {pages?.nodes?.map((page) => (
             <div className="search-results-item" key={page.id}>
@@ -246,9 +250,10 @@ function SearchResultsProductsGrid({
   }
   
   function SearchResultArticleGrid({articles}: Pick<SearchQuery, 'articles'>) {
+    const t = useUiStrings();
     return (
       <div className="search-result">
-        <h2>Articles</h2>
+        <h2>{t.articles}</h2>
         <div>
           {articles?.nodes?.map((article) => (
             <div className="search-results-item" key={article.id}>
@@ -264,7 +269,8 @@ function SearchResultsProductsGrid({
   }
   
   export function NoSearchResults() {
-    return <p>No results, try a different search.</p>;
+    const t = useUiStrings();
+    return <p>{t.noResults}</p>;
   }
   
   type ChildrenRenderProps = {
