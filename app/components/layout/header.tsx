@@ -10,7 +10,7 @@ import React, { Suspense, useEffect, useLayoutEffect, useState, useRef, useId, u
 
 import { useBoundedScroll } from '~/hooks/use-bounded-scroll';
 import { useColorsCssVars } from '~/hooks/use-colors-css-vars';
-import { useLocalePath } from '~/hooks/use-locale-path';
+import { useIsLocaleHome, useLocalePath } from '~/hooks/use-locale-path';
 import { cn } from '~/lib/utils';
 import { useRootLoaderData } from '~/root';
 
@@ -327,7 +327,6 @@ function HeaderWrapper(props: {
   cartOpen?: boolean;
 }, ref: React.Ref<HTMLElement>) {
   const { sanityRoot } = useRootLoaderData();
-  const { pathname } = useLocation();
   const data = sanityRoot?.data;
   const header = data?.header;
   const showSeparatorLine = header?.showSeparatorLine;
@@ -339,8 +338,10 @@ function HeaderWrapper(props: {
   const fluidHeaderOnHomePage = stegaClean((header as any)?.fluidHeaderOnHomePage) || false;
   const fluidHeaderTextColor = stegaClean((header as any)?.fluidHeaderTextColor) || 'white';
 
-  // Check if current page should have fluid header
-  const isHomePage = pathname === '/';
+  // Check if current page should have fluid header. Market homepages (/ca,
+  // /ja, …) count as home too — a bare `pathname === '/'` check left every
+  // non-US market with the solid header (Daniel, 2026-12-03).
+  const isHomePage = useIsLocaleHome();
   // Homepage always uses the fluid (transparent, adaptive, overlaying the hero)
   // header. Kept independent of CMS flags so it can't flip off.
   const shouldHaveFluidHeader = isHomePage;

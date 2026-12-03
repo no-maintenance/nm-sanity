@@ -1,5 +1,5 @@
 import {useRootLoaderData} from '~/root';
-import {useLocation} from '@remix-run/react';
+import {useIsLocaleHome} from '~/hooks/use-locale-path';
 import {stegaClean} from '@sanity/client/stega';
 
 /**
@@ -10,11 +10,10 @@ export function useShouldHaveFluidHeader(): boolean {
   const {sanityRoot} = useRootLoaderData();
   const data = sanityRoot?.data;
   const header = data?.header;
-  const {pathname} = useLocation();
 
   const enableFluidHeader = stegaClean(header?.enableFluidHeader) || false;
   const fluidHeaderOnHomePage = stegaClean(header?.fluidHeaderOnHomePage) || false;
-  const isHomePage = pathname === '/';
+  const isHomePage = useIsLocaleHome();
 
   return Boolean(enableFluidHeader && (isHomePage && fluidHeaderOnHomePage));
 } 
