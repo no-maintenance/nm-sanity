@@ -26,4 +26,16 @@ const cardOrder=await ev(`[...document.querySelector('a[href*="velum-officer-pan
 log('card velum dust-2', cardOrder);
 await ev(`document.querySelector('a[href*="velum-officer-pants-dust-2"]').closest('[class*="group/card"]').querySelector('[role=link][aria-label="Olive"]').click()`); await waitPath('velum-officer-pants'); 
 log('  click Olive circle (expect Dust, …, Olive*)', await ev(ORDER)+'   @ '+await ev('location.pathname'));
+// Regression (Daniel, 2026-12-03 recording): picking a SIZE after switching colour
+// must not re-order the row (size nav replaces history state; anchor must survive).
+await goto(BASE+'/products/dark-wash-japanese-haze-denim'); log('direct: haze dark-wash PDP', await ev(ORDER));
+await clickSwatch('Garage-Wash'); await waitPath('garage-wash'); log('  click Garage-Wash (expect Dark-Wash, Garage-Wash*)', await ev(ORDER));
+const SIZE_BTN=`[...document.querySelectorAll('button')].find(b=>/^(30|32|34|36)$/.test(b.textContent.trim()) && !b.disabled)`;
+const sizeLabel=await ev(SIZE_BTN+'?.textContent.trim()');
+await ev(SIZE_BTN+'.click()'); for(let i=0;i<30;i++){if(await ev('location.search.includes("variant=")'))break;await sleep(300);} await sleep(800);
+log('  click size '+sizeLabel+' (expect Dark-Wash, Garage-Wash*)', await ev(ORDER)+'   @ '+await ev('location.pathname+location.search'));
+const SIZE_BTN2=`[...document.querySelectorAll('button')].find(b=>/^(30|32|34|36)$/.test(b.textContent.trim()) && !b.disabled && b.textContent.trim()!==${JSON.stringify(sizeLabel)})`;
+const sizeLabel2=await ev(SIZE_BTN2+'?.textContent.trim()');
+await ev(SIZE_BTN2+'.click()'); await sleep(1500);
+log('  click size '+sizeLabel2+' (expect same order)', await ev(ORDER)+'   @ '+await ev('location.pathname+location.search'));
 try{process.kill(-ch.pid);}catch{} process.exit(0);
