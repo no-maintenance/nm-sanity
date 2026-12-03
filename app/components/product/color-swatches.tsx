@@ -36,6 +36,8 @@ type LinkedProduct = {
 export function ColorSwatches() {
   const data = useLoaderData<any>();
   const productsPath = useLocalePath({path: '/products'});
+  // Hooks stay above the early return below (rules-of-hooks).
+  const location = useLocation();
   const product = data?.product;
 
   const refs: LinkedProduct[] = (
@@ -60,7 +62,6 @@ export function ColorSwatches() {
   // then frozen while they click between colours — only the ring moves. The
   // entry colour travels in history state (no URL change); a fresh page load
   // has none and so leads with the product being shown.
-  const location = useLocation();
   const stateAnchor = (location.state as {swatchAnchor?: string} | null)
     ?.swatchAnchor;
   const allHandles = new Set([product.handle, ...refs.map((r) => r.handle)]);
