@@ -3,7 +3,7 @@ import type {PartialDeep} from 'type-fest';
 import type {PartialObjectDeep} from 'type-fest/source/partial-deep';
 import type {ProductVariantFragmentFragment} from 'types/shopify/storefrontapi.generated';
 
-import {Link, useNavigate} from '@remix-run/react';
+import {Link, useLocation, useNavigate} from '@remix-run/react';
 import {parseGid} from '@shopify/hydrogen';
 import {cx} from 'class-variance-authority';
 import {m} from 'motion/react';
@@ -120,6 +120,12 @@ function Pills(props: {
   };
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  // The colour-swatch row freezes its order via `swatchAnchor` in history
+  // state (see color-swatches.tsx). A size click replaces that state, so
+  // carry the anchor forward or the row re-orders on every size change.
+  const swatchAnchor = (location.state as {swatchAnchor?: string} | null)
+    ?.swatchAnchor;
   const optimisticId = `${props.option.name}-selected-variant`;
   const {optimisticData, pending} =
     useOptimisticNavigationData<string>(optimisticId);
@@ -153,10 +159,11 @@ function Pills(props: {
         state: {
           optimisticData: value,
           optimisticId,
+          ...(swatchAnchor ? {swatchAnchor} : {}),
         },
       });
     },
-    [navigate, optimisticId],
+    [navigate, optimisticId, swatchAnchor],
   );
 
   return (
