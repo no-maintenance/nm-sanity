@@ -242,7 +242,7 @@ export const HEADER_FRAGMENT = defineQuery(`{
   )[] ${LINKS_LIST_SELECTION},
   collectionCategories[] {
     _key,
-    label,
+    "label": coalesce(labels[_key == $language][0].value, label),
     textColor { hex },
     url,
   },

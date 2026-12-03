@@ -79,6 +79,13 @@ export default defineType({
               validation: (Rule) => Rule.required(),
             }),
             defineField({
+              name: 'labels',
+              title: 'Label in other languages',
+              type: 'internationalizedArrayString',
+              description:
+                'Optional translations of the label. The German, French, Italian, Japanese and Korean sites use these; anything left empty falls back to the label above.',
+            }),
+            defineField({
               name: 'url',
               title: 'Link',
               type: 'string',

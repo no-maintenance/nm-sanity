@@ -11,15 +11,20 @@ import { CountrySelector } from '~/components/layout/country-selector';
 import { IconArrowRight } from '~/components/icons/icon-arrow-right';
 import { getKlaviyoSubscriptionRequestData } from '~/components/klaviyo/newsletter';
 import { SanityInternalLink } from '~/components/sanity/link/sanity-internal-link';
-import { KLAVIYO_BASE_URL, KLAVIYO_COMPANY_ID } from '~/sanity/constants';
+import { KLAVIYO_BASE_URL, KLAVIYO_COMPANY_ID } from "~/sanity/constants";
+import { useUiStrings } from "~/lib/ui-strings";
 
 type FooterWithNavProps = FooterOfType<'footerWithNav'>;
 
-const inlineNewsletterSchema = z.object({
-  email: z.string().email('Please enter a valid email address.'),
-});
+const makeInlineNewsletterSchema = (invalidEmail: string) =>
+  z.object({
+    email: z.string().email(invalidEmail),
+  });
+type InlineNewsletterValues = z.infer<ReturnType<typeof makeInlineNewsletterSchema>>;
 
 function InlineNewsletter() {
+  const t = useUiStrings();
+  const inlineNewsletterSchema = makeInlineNewsletterSchema(t.invalidEmail);
   const { publish } = useAnalytics();
   const [submitting, setSubmitting] = useState(false);
   const {
@@ -27,7 +32,7 @@ function InlineNewsletter() {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<z.infer<typeof inlineNewsletterSchema>>({
+  } = useForm<InlineNewsletterValues>({
     resolver: zodResolver(inlineNewsletterSchema),
     defaultValues: { email: '' },
   });
@@ -46,15 +51,15 @@ function InlineNewsletter() {
       if (res.ok) {
         publish('custom_newsletter_signup', { source: 'footer', data });
         reset();
-        toast('Thanks for subscribing!');
+        toast(t.newsletterThanks);
       } else {
-        toast('Uh oh! Something went wrong', {
-          description: 'There was a problem with your request. Please try again later.',
+        toast(t.newsletterErrorTitle, {
+          description: t.newsletterErrorDescription,
         });
       }
     } catch {
-      toast('Uh oh! Something went wrong', {
-        description: 'There was a problem with your request. Please try again later.',
+      toast(t.newsletterErrorTitle, {
+        description: t.newsletterErrorDescription,
       });
     } finally {
       setSubmitting(false);
@@ -71,7 +76,7 @@ function InlineNewsletter() {
           className="whitespace-nowrap text-[11.5px] uppercase tracking-wider sm:text-base"
           htmlFor="footer-newsletter-email"
         >
-          Subscribe to our newsletter
+          {t.newsletterLabel}
         </label>
         <div className="flex flex-1 items-center border-b border-foreground sm:max-w-xs">
           <input
@@ -79,12 +84,12 @@ function InlineNewsletter() {
             autoComplete="email"
             className="min-w-0 flex-1 bg-transparent py-1 text-center placeholder:text-foreground/50 outline-none"
             id="footer-newsletter-email"
-            placeholder="insert your email"
+            placeholder={t.emailPlaceholder}
             type="email"
             {...register('email')}
           />
           <button
-            aria-label="Subscribe"
+            aria-label={t.subscribe}
             className="px-2 py-1 hover:opacity-70 disabled:opacity-50"
             disabled={submitting}
             type="submit"
