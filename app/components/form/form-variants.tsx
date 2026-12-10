@@ -108,7 +108,7 @@ function Honeypot() {
  * request too) so a double-click or a spam-clicker can't fire the same
  * submission over and over. Counts down on the button.
  */
-const SUBMIT_COOLDOWN_MS = 10_000;
+const SUBMIT_COOLDOWN_MS = 60_000;
 function useSubmitCooldown(ms = SUBMIT_COOLDOWN_MS) {
   const [until, setUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
