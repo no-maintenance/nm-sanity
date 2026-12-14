@@ -1,6 +1,7 @@
 import type {LoaderFunctionArgs} from '@shopify/remix-oxygen';
 import type {CollectionProductGridQuery} from 'types/shopify/storefrontapi.generated';
 
+import {CacheShort} from '@shopify/hydrogen';
 import {json} from '@shopify/remix-oxygen';
 
 import {COLLECTION_PRODUCT_GRID_QUERY} from '~/data/shopify/queries';
@@ -33,6 +34,10 @@ export async function loader({context, request}: LoaderFunctionArgs) {
   const {collection} = await storefront.query<CollectionProductGridQuery>(
     COLLECTION_PRODUCT_GRID_QUERY,
     {
+      // Match the initial grid's short cache so paginated/"load more" pages and
+      // category tabs reflect Shopify price/SALE changes within seconds, not the
+      // storefront default's ~24h stale-while-revalidate window.
+      cache: CacheShort(),
       variables: {
         country: storefront.i18n.country,
         endCursor: cursor || null,

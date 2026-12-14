@@ -11,7 +11,7 @@ import type {
   FeaturedProductQuery,
 } from 'types/shopify/storefrontapi.generated';
 
-import {getPaginationVariables, parseGid} from '@shopify/hydrogen';
+import {CacheShort, getPaginationVariables, parseGid} from '@shopify/hydrogen';
 
 import {
   COLLECTION_PRODUCT_GRID_QUERY,
@@ -344,6 +344,11 @@ async function resolveCollectionProductGridPromise({
       });
 
       promise = storefront.query(COLLECTION_PRODUCT_GRID_QUERY, {
+        // Short cache (maxAge 1s, SWR 9s) instead of the storefront default
+        // (SWR ~24h): product prices / SALE state must reflect Shopify within
+        // seconds, so a cleared discount can't keep showing a stale compare-at
+        // price on the cards for up to a day.
+        cache: CacheShort(),
         variables: {
           ...paginationVariables,
           country: storefront.i18n.country,
