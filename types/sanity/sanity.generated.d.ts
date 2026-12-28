@@ -619,7 +619,7 @@ export type Settings = {
   };
   productCards?: {
     style?: 'standard' | 'card';
-    imageAspectRatio?: 'square' | 'video' | 'auto';
+    imageAspectRatio?: 'square' | 'portrait' | 'video' | 'auto';
     textAlignment?: 'left' | 'center' | 'right';
     border?: {
       thickness?: number;
@@ -635,7 +635,7 @@ export type Settings = {
   };
   collectionCards?: {
     style?: 'standard' | 'card';
-    imageAspectRatio?: 'square' | 'video' | 'auto';
+    imageAspectRatio?: 'square' | 'portrait' | 'video' | 'auto';
     textAlignment?: 'left' | 'center' | 'right';
     border?: {
       thickness?: number;
@@ -651,7 +651,7 @@ export type Settings = {
   };
   blogCards?: {
     style?: 'standard' | 'card';
-    imageAspectRatio?: 'square' | 'video' | 'auto';
+    imageAspectRatio?: 'square' | 'portrait' | 'video' | 'auto';
     textAlignment?: 'left' | 'center' | 'right';
     border?: {
       thickness?: number;
@@ -2154,7 +2154,7 @@ export type InternalLink = {
   anchor?: Anchor;
 };
 
-export type AspectRatios = 'square' | 'video' | 'auto';
+export type AspectRatios = 'square' | 'portrait' | 'video' | 'auto';
 
 export type Richtext = Array<
   | {
@@ -36926,7 +36926,7 @@ export type ROOT_QUERYResult = {
     } | null;
     blogCards: {
       style?: "card" | "standard";
-      imageAspectRatio?: "auto" | "square" | "video";
+      imageAspectRatio?: "auto" | "portrait" | "square" | "video";
       textAlignment?: "center" | "left" | "right";
       border?: {
         thickness?: number;
@@ -37059,7 +37059,7 @@ export type ROOT_QUERYResult = {
     } | null;
     collectionCards: {
       style?: "card" | "standard";
-      imageAspectRatio?: "auto" | "square" | "video";
+      imageAspectRatio?: "auto" | "portrait" | "square" | "video";
       textAlignment?: "center" | "left" | "right";
       border?: {
         thickness?: number;
@@ -37143,7 +37143,7 @@ export type ROOT_QUERYResult = {
     pinterest: string | null;
     productCards: {
       style?: "card" | "standard";
-      imageAspectRatio?: "auto" | "square" | "video";
+      imageAspectRatio?: "auto" | "portrait" | "square" | "video";
       textAlignment?: "center" | "left" | "right";
       border?: {
         thickness?: number;
