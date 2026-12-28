@@ -10,6 +10,10 @@ export default defineField({
         value: 'square',
       },
       {
+        title: 'Portrait (4/5)',
+        value: 'portrait',
+      },
+      {
         title: 'Video (16/9)',
         value: 'video',
       },

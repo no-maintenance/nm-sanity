@@ -185,6 +185,7 @@ export function ProductCard(props: {
                 <ShopifyImage
                   aspectRatio={cn(
                     aspectRatio === 'square' && '1/1',
+                    aspectRatio === 'portrait' && '4/5',
                     aspectRatio === 'video' && '16/9',
                     aspectRatio === 'auto' &&
                     `${currentImage.width}/${currentImage.height}`,
@@ -199,6 +200,7 @@ export function ProductCard(props: {
                   <ShopifyImage
                     aspectRatio={cn(
                       aspectRatio === 'square' && '1/1',
+                      aspectRatio === 'portrait' && '4/5',
                       aspectRatio === 'video' && '16/9',
                       aspectRatio === 'auto' &&
                       `${secondaryImage.width}/${secondaryImage.height}`,
@@ -215,6 +217,7 @@ export function ProductCard(props: {
                   <ShopifyImage
                     aspectRatio={cn(
                       aspectRatio === 'square' && '1/1',
+                      aspectRatio === 'portrait' && '4/5',
                       aspectRatio === 'video' && '16/9',
                       aspectRatio === 'auto' &&
                       `${hoverColorImage.width}/${hoverColorImage.height}`,
@@ -303,6 +306,7 @@ export function ProductCard(props: {
               className={cn(
                 'bg-muted w-full rounded-(--product-card-border-corner-radius)',
                 aspectRatio === 'square' && 'aspect-square',
+                aspectRatio === 'portrait' && 'aspect-[4/5]',
                 aspectRatio === 'video' && 'aspect-video',
                 aspectRatio === 'auto' && 'aspect-none',
               )}

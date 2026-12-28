@@ -515,6 +515,7 @@ function SearchResultsProductsGrid({
                 <ShopifyImage
                   aspectRatio={cn(
                     aspectRatio === 'square' && '1/1',
+                    aspectRatio === 'portrait' && '4/5',
                     aspectRatio === 'video' && '16/9',
                     aspectRatio === 'auto' && item.image?.width && item.image?.height &&
                     `${item.image.width}/${item.image.height}`,

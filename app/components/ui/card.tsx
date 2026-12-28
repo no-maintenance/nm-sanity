@@ -31,11 +31,12 @@ CardHeader.displayName = 'CardHeader';
 const CardMedia = forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & {
-    aspectRatio?: 'auto' | 'square' | 'video';
+    aspectRatio?: 'auto' | 'portrait' | 'square' | 'video';
   }
 >(({aspectRatio = 'video', className, ...props}, ref) => {
   const ratios = {
     auto: 'aspect-none',
+    portrait: 'aspect-[4/5]',
     square: 'aspect-square',
     video: 'aspect-video',
   };
