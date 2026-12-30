@@ -5,9 +5,14 @@
 
 @theme {
   /* Fonts */
-  --font-heading: var(--heading-font-family);
-  --font-body: var(--heading-body-family);
-  --font-extra: var(--heading-extra-family);
+  /* Each stack carries its generic type as a fallback so any element using the
+     font-heading/body/extra utilities (e.g. the header logo wordmark) degrades to
+     sans-serif while the web font loads or if it fails — never the browser's
+     default serif. --font-body/--font-extra previously pointed at variables that
+     do not exist (--heading-body-family / --heading-extra-family). */
+  --font-heading: var(--heading-font-family), var(--heading-font-type);
+  --font-body: var(--body-font-family), var(--body-font-type);
+  --font-extra: var(--extra-font-family), var(--extra-font-type);
   --text-base: calc(var(--body-base-size) * 1px);
   --text-fine: calc(var(--body-base-size) * 0.75px);
   --text-small: calc(var(--body-base-size) * 0.90px);
