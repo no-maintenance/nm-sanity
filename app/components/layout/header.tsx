@@ -156,7 +156,7 @@ export function Header() {
         </div>
       )}
       <div className={cn(
-        "touch:flex items-center",
+        "flex items-center touch:flex",
         !showHamburgerMenuOnDesktop && "lg:hidden",
       )}>
         <ClientOnly
