@@ -76,7 +76,7 @@ export function MobileNavigation({data, headerRef, navFontSize, open = false, se
 
   return (
     <div className={cn(
-      "block",
+      "flex items-center",
       !showHamburgerMenuOnDesktop && "lg:hidden"
     )}>
       <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
