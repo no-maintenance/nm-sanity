@@ -156,7 +156,7 @@ export function Header() {
         </div>
       )}
       <div className={cn(
-        "touch:block",
+        "touch:flex items-center",
         !showHamburgerMenuOnDesktop && "lg:hidden",
       )}>
         <ClientOnly
@@ -248,11 +248,11 @@ export function Header() {
             {/* Mobile: absolutely centre the wordmark so it sits mid-screen
                 rather than mid-gap. The menu button and icons have different
                 widths, so a flex row would always push it off-centre. */}
-            <div className="sm:hidden relative flex items-center justify-between gap-3">
-              <div className="flex items-center shrink-0">
+            <div className="sm:hidden relative flex h-11 items-center justify-between gap-3">
+              <div className="flex items-center shrink-0 -ml-1">
                 {NavigationComponent}
               </div>
-              <div className="pointer-events-none absolute left-1/2 -translate-x-1/2">
+              <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-[2px]">
                 <div className="pointer-events-auto">{LogoComponent}</div>
               </div>
               <div className="flex items-center shrink-0 gap-2">
